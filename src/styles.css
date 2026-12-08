@@ -40,11 +40,15 @@
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
 
-  --color-team-marketing: var(--team-marketing);
-  --color-team-sales: var(--team-sales);
-  --color-team-dev: var(--team-dev);
-  --color-team-product: var(--team-product);
-  --color-team-exec: var(--team-exec);
+  --color-topbar: var(--topbar);
+  --color-topbar-foreground: var(--topbar-foreground);
+  --color-topbar-muted: var(--topbar-muted);
+  --color-critical: var(--critical);
+  --color-critical-foreground: var(--critical-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
 
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -60,108 +64,107 @@
 }
 
 :root {
-  --radius: 0.375rem;
+  --radius: 0.625rem; /* 10px cards */
 
-  /* Notion Clean White Canvas */
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.18 0.01 265);
-
-  --surface: oklch(0.985 0.003 265);
-  --surface-elevated: oklch(0.97 0.004 265);
+  /* Product Launch Hub: light-gray canvas, white cards, teal primary */
+  --background: oklch(0.97 0 0);            /* #F5F5F5 */
+  --foreground: oklch(0.182 0 0);           /* #121212 */
+  --surface: oklch(1 0 0);
+  --surface-elevated: oklch(0.985 0 0);
 
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.01 265);
+  --card-foreground: oklch(0.182 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.01 265);
+  --popover-foreground: oklch(0.182 0 0);
 
-  /* Primary: Professional Blue-Indigo */
-  --primary: oklch(0.2 0.01 265);
+  --primary: oklch(0.66 0.112 187.2);       /* #13A89E */
   --primary-foreground: oklch(1 0 0);
+  --primary-soft: oklch(0.965 0.015 191.8); /* #E9F7F6 selected KPI */
 
-  --secondary: oklch(0.96 0.005 265);
-  --secondary-foreground: oklch(0.18 0.01 265);
-  --muted: oklch(0.96 0.005 265);
-  --muted-foreground: oklch(0.45 0.01 265);
-  --accent: oklch(0.94 0.005 265);
-  --accent-foreground: oklch(0.18 0.01 265);
+  --secondary: oklch(0.946 0 0);
+  --secondary-foreground: oklch(0.182 0 0);
+  --muted: oklch(0.955 0 0);
+  --muted-foreground: oklch(0.47 0 0);
+  --accent: oklch(0.946 0 0);               /* #EDEDED */
+  --accent-foreground: oklch(0.182 0 0);
 
-  --destructive: oklch(0.6 0.18 25);
+  --destructive: oklch(0.647 0.238 17.7);   /* #FE2C55 */
   --destructive-foreground: oklch(1 0 0);
-  --success: oklch(0.88 0.1 155);
-  --success-foreground: oklch(0.25 0.1 155);
-  --warning: oklch(0.92 0.08 85);
-  --warning-foreground: oklch(0.35 0.08 85);
-  --info: oklch(0.92 0.05 230);
-  --info-foreground: oklch(0.3 0.05 230);
+  --critical: oklch(0.647 0.238 17.7);      /* pink: alerts and critical counters only */
+  --critical-foreground: oklch(1 0 0);
+  --success: oklch(0.94 0.04 187);
+  --success-foreground: oklch(0.42 0.08 187);
+  --warning: oklch(0.95 0.07 85);
+  --warning-foreground: oklch(0.45 0.1 75);
+  --info: oklch(0.94 0.035 262);
+  --info-foreground: oklch(0.42 0.17 262.7);
 
-  /* Team colors (Notion Muted Style) */
-  --team-marketing: oklch(0.92 0.06 25);    /* Muted coral */
-  --team-sales: oklch(0.92 0.06 145);       /* Muted emerald */
-  --team-dev: oklch(0.92 0.06 240);          /* Muted azure */
-  --team-product: oklch(0.92 0.06 295);     /* Muted violet */
-  --team-exec: oklch(0.94 0.06 75);         /* Muted amber */
+  --chart-1: oklch(0.66 0.112 187.2);       /* teal */
+  --chart-2: oklch(0.813 0.167 82);         /* #F7B500 */
+  --chart-3: oklch(0.546 0.215 262.7);      /* #2463EB */
 
-  --border: oklch(0.9 0.005 265);
-  --input: oklch(0.98 0.003 265);
-  --ring: oklch(0.2 0.01 265 / 0.1);
+  --border: oklch(0.905 0 0);
+  --input: oklch(0.905 0 0);
+  --ring: oklch(0.66 0.112 187.2);
 
-  --sidebar: oklch(0.975 0.003 265);
-  --sidebar-foreground: oklch(0.25 0.01 265);
-  --sidebar-primary: oklch(0.2 0.01 265);
+  --topbar: oklch(0.182 0 0);               /* #121212 */
+  --topbar-foreground: oklch(1 0 0);
+  --topbar-muted: oklch(0.72 0 0);
+
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.3 0 0);
+  --sidebar-primary: oklch(0.66 0.112 187.2);
   --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.94 0.005 265);
-  --sidebar-accent-foreground: oklch(0.18 0.01 265);
-  --sidebar-border: oklch(0.92 0.005 265);
-  --sidebar-ring: oklch(0.2 0.01 265 / 0.1);
-
-  --gradient-primary: none;
-  --gradient-surface: none;
-  --gradient-glow: none;
-
-  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.05);
-  --shadow-md: 0 4px 12px oklch(0 0 0 / 0.05);
-  --shadow-glow: none;
-  --shadow-elevated: 0 10px 30px oklch(0 0 0 / 0.08);
+  --sidebar-accent: oklch(0.946 0 0);       /* #EDEDED active item */
+  --sidebar-accent-foreground: oklch(0.182 0 0);
+  --sidebar-border: oklch(0.905 0 0);
+  --sidebar-ring: oklch(0.66 0.112 187.2);
 }
 
 .dark {
-  /* Minimal dark mode for Notion style */
-  --background: oklch(0.15 0.01 265);
-  --foreground: oklch(0.9 0 0);
-  --border: oklch(0.25 0.01 265);
-  --sidebar: oklch(0.12 0.01 265);
-  --card: oklch(0.15 0.01 265);
-  --surface: oklch(0.18 0.01 265);
-  --muted-foreground: oklch(0.6 0 0);
+  --background: oklch(0.2 0 0);
+  --foreground: oklch(0.95 0 0);
+  --surface: oklch(0.24 0 0);
+  --surface-elevated: oklch(0.27 0 0);
+  --card: oklch(0.24 0 0);
+  --card-foreground: oklch(0.95 0 0);
+  --popover: oklch(0.24 0 0);
+  --popover-foreground: oklch(0.95 0 0);
+  --primary-soft: oklch(0.3 0.04 190);
+  --secondary: oklch(0.3 0 0);
+  --secondary-foreground: oklch(0.95 0 0);
+  --muted: oklch(0.28 0 0);
+  --muted-foreground: oklch(0.7 0 0);
+  --accent: oklch(0.32 0 0);
+  --accent-foreground: oklch(0.97 0 0);
+  --success: oklch(0.32 0.05 187);
+  --success-foreground: oklch(0.85 0.09 187);
+  --warning: oklch(0.34 0.06 85);
+  --warning-foreground: oklch(0.88 0.12 85);
+  --info: oklch(0.32 0.07 262);
+  --info-foreground: oklch(0.82 0.1 262);
+  --border: oklch(0.34 0 0);
+  --input: oklch(0.34 0 0);
+  --topbar: oklch(0.14 0 0);
+  --sidebar: oklch(0.24 0 0);
+  --sidebar-foreground: oklch(0.85 0 0);
+  --sidebar-accent: oklch(0.32 0 0);
+  --sidebar-accent-foreground: oklch(0.97 0 0);
+  --sidebar-border: oklch(0.34 0 0);
 }
 
 @layer base {
   * {
     border-color: var(--color-border);
   }
-  html, body {
+  html,
+  body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    font-feature-settings: "cv11", "ss01", "ss03";
   }
   ::selection {
-    background-color: oklch(0.68 0.17 280 / 0.35);
-  }
-}
-
-@layer utilities {
-  .bg-gradient-primary { background-image: var(--gradient-primary); }
-  .bg-gradient-surface { background-image: var(--gradient-surface); }
-  .bg-gradient-glow { background-image: var(--gradient-glow); }
-  .shadow-glow { box-shadow: var(--shadow-glow); }
-  .shadow-elevated { box-shadow: var(--shadow-elevated); }
-  .text-balance { text-wrap: balance; }
-  .grid-pattern {
-    background-image:
-      linear-gradient(oklch(1 0 0 / 0.025) 1px, transparent 1px),
-      linear-gradient(90deg, oklch(1 0 0 / 0.025) 1px, transparent 1px);
-    background-size: 32px 32px;
+    background-color: color-mix(in oklab, var(--primary) 30%, transparent);
   }
 }

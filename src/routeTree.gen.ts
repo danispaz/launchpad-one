@@ -9,76 +9,28 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as UsersRouteImport } from './routes/users'
-import { Route as TeamsRouteImport } from './routes/teams'
-import { Route as TasksRouteImport } from './routes/tasks'
-import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as RoadmapRouteImport } from './routes/roadmap'
-import { Route as RisksRouteImport } from './routes/risks'
-import { Route as ProfileRouteImport } from './routes/profile'
-import { Route as PermissoesRouteImport } from './routes/permissoes'
-import { Route as MarketingRouteImport } from './routes/marketing'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as LaunchesRouteImport } from './routes/launches'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ProductsIndexRouteImport } from './routes/products.index'
-import { Route as LaunchesIndexRouteImport } from './routes/launches.index'
-import { Route as ProductsIdRouteImport } from './routes/products.$id'
-import { Route as LaunchesIdRouteImport } from './routes/launches.$id'
+import { Route as AuthenticatedSegurancaRouteImport } from './routes/_authenticated/seguranca'
+import { Route as AuthenticatedAdministracaoRouteImport } from './routes/_authenticated/administracao'
+import { Route as AuthenticatedProdutosIndexRouteImport } from './routes/_authenticated/produtos.index'
+import { Route as AuthenticatedProdutosIdRouteImport } from './routes/_authenticated/produtos.$id'
+import { Route as AuthenticatedModulosSlugRouteImport } from './routes/_authenticated/modulos.$slug'
 
-const UsersRoute = UsersRouteImport.update({
-  id: '/users',
-  path: '/users',
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TeamsRoute = TeamsRouteImport.update({
-  id: '/teams',
-  path: '/teams',
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TasksRoute = TasksRouteImport.update({
-  id: '/tasks',
-  path: '/tasks',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RoadmapRoute = RoadmapRouteImport.update({
-  id: '/roadmap',
-  path: '/roadmap',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RisksRoute = RisksRouteImport.update({
-  id: '/risks',
-  path: '/risks',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProfileRoute = ProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PermissoesRoute = PermissoesRouteImport.update({
-  id: '/permissoes',
-  path: '/permissoes',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MarketingRoute = MarketingRouteImport.update({
-  id: '/marketing',
-  path: '/marketing',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LaunchesRoute = LaunchesRouteImport.update({
-  id: '/launches',
-  path: '/launches',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -86,231 +38,129 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProductsIndexRoute = ProductsIndexRouteImport.update({
-  id: '/products/',
-  path: '/products/',
-  getParentRoute: () => rootRouteImport,
+const AuthenticatedSegurancaRoute = AuthenticatedSegurancaRouteImport.update({
+  id: '/seguranca',
+  path: '/seguranca',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const LaunchesIndexRoute = LaunchesIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => LaunchesRoute,
+const AuthenticatedAdministracaoRoute =
+  AuthenticatedAdministracaoRouteImport.update({
+    id: '/administracao',
+    path: '/administracao',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedProdutosIndexRoute =
+  AuthenticatedProdutosIndexRouteImport.update({
+    id: '/produtos/',
+    path: '/produtos/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedProdutosIdRoute = AuthenticatedProdutosIdRouteImport.update({
+  id: '/produtos/$id',
+  path: '/produtos/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const ProductsIdRoute = ProductsIdRouteImport.update({
-  id: '/products/$id',
-  path: '/products/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LaunchesIdRoute = LaunchesIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => LaunchesRoute,
-} as any)
+const AuthenticatedModulosSlugRoute =
+  AuthenticatedModulosSlugRouteImport.update({
+    id: '/modulos/$slug',
+    path: '/modulos/$slug',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/launches': typeof LaunchesRouteWithChildren
-  '/login': typeof LoginRoute
-  '/marketing': typeof MarketingRoute
-  '/permissoes': typeof PermissoesRoute
-  '/profile': typeof ProfileRoute
-  '/risks': typeof RisksRoute
-  '/roadmap': typeof RoadmapRoute
-  '/settings': typeof SettingsRoute
-  '/tasks': typeof TasksRoute
-  '/teams': typeof TeamsRoute
-  '/users': typeof UsersRoute
-  '/launches/$id': typeof LaunchesIdRoute
-  '/products/$id': typeof ProductsIdRoute
-  '/launches/': typeof LaunchesIndexRoute
-  '/products/': typeof ProductsIndexRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/administracao': typeof AuthenticatedAdministracaoRoute
+  '/seguranca': typeof AuthenticatedSegurancaRoute
+  '/modulos/$slug': typeof AuthenticatedModulosSlugRoute
+  '/produtos/$id': typeof AuthenticatedProdutosIdRoute
+  '/produtos/': typeof AuthenticatedProdutosIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/login': typeof LoginRoute
-  '/marketing': typeof MarketingRoute
-  '/permissoes': typeof PermissoesRoute
-  '/profile': typeof ProfileRoute
-  '/risks': typeof RisksRoute
-  '/roadmap': typeof RoadmapRoute
-  '/settings': typeof SettingsRoute
-  '/tasks': typeof TasksRoute
-  '/teams': typeof TeamsRoute
-  '/users': typeof UsersRoute
-  '/launches/$id': typeof LaunchesIdRoute
-  '/products/$id': typeof ProductsIdRoute
-  '/launches': typeof LaunchesIndexRoute
-  '/products': typeof ProductsIndexRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/administracao': typeof AuthenticatedAdministracaoRoute
+  '/seguranca': typeof AuthenticatedSegurancaRoute
+  '/modulos/$slug': typeof AuthenticatedModulosSlugRoute
+  '/produtos/$id': typeof AuthenticatedProdutosIdRoute
+  '/produtos': typeof AuthenticatedProdutosIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/launches': typeof LaunchesRouteWithChildren
-  '/login': typeof LoginRoute
-  '/marketing': typeof MarketingRoute
-  '/permissoes': typeof PermissoesRoute
-  '/profile': typeof ProfileRoute
-  '/risks': typeof RisksRoute
-  '/roadmap': typeof RoadmapRoute
-  '/settings': typeof SettingsRoute
-  '/tasks': typeof TasksRoute
-  '/teams': typeof TeamsRoute
-  '/users': typeof UsersRoute
-  '/launches/$id': typeof LaunchesIdRoute
-  '/products/$id': typeof ProductsIdRoute
-  '/launches/': typeof LaunchesIndexRoute
-  '/products/': typeof ProductsIndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/administracao': typeof AuthenticatedAdministracaoRoute
+  '/_authenticated/seguranca': typeof AuthenticatedSegurancaRoute
+  '/_authenticated/modulos/$slug': typeof AuthenticatedModulosSlugRoute
+  '/_authenticated/produtos/$id': typeof AuthenticatedProdutosIdRoute
+  '/_authenticated/produtos/': typeof AuthenticatedProdutosIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/launches'
-    | '/login'
-    | '/marketing'
-    | '/permissoes'
-    | '/profile'
-    | '/risks'
-    | '/roadmap'
-    | '/settings'
-    | '/tasks'
-    | '/teams'
-    | '/users'
-    | '/launches/$id'
-    | '/products/$id'
-    | '/launches/'
-    | '/products/'
+    | '/auth'
+    | '/reset-password'
+    | '/administracao'
+    | '/seguranca'
+    | '/modulos/$slug'
+    | '/produtos/$id'
+    | '/produtos/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/login'
-    | '/marketing'
-    | '/permissoes'
-    | '/profile'
-    | '/risks'
-    | '/roadmap'
-    | '/settings'
-    | '/tasks'
-    | '/teams'
-    | '/users'
-    | '/launches/$id'
-    | '/products/$id'
-    | '/launches'
-    | '/products'
+    | '/auth'
+    | '/reset-password'
+    | '/administracao'
+    | '/seguranca'
+    | '/modulos/$slug'
+    | '/produtos/$id'
+    | '/produtos'
   id:
     | '__root__'
     | '/'
-    | '/launches'
-    | '/login'
-    | '/marketing'
-    | '/permissoes'
-    | '/profile'
-    | '/risks'
-    | '/roadmap'
-    | '/settings'
-    | '/tasks'
-    | '/teams'
-    | '/users'
-    | '/launches/$id'
-    | '/products/$id'
-    | '/launches/'
-    | '/products/'
+    | '/_authenticated'
+    | '/auth'
+    | '/reset-password'
+    | '/_authenticated/administracao'
+    | '/_authenticated/seguranca'
+    | '/_authenticated/modulos/$slug'
+    | '/_authenticated/produtos/$id'
+    | '/_authenticated/produtos/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  LaunchesRoute: typeof LaunchesRouteWithChildren
-  LoginRoute: typeof LoginRoute
-  MarketingRoute: typeof MarketingRoute
-  PermissoesRoute: typeof PermissoesRoute
-  ProfileRoute: typeof ProfileRoute
-  RisksRoute: typeof RisksRoute
-  RoadmapRoute: typeof RoadmapRoute
-  SettingsRoute: typeof SettingsRoute
-  TasksRoute: typeof TasksRoute
-  TeamsRoute: typeof TeamsRoute
-  UsersRoute: typeof UsersRoute
-  ProductsIdRoute: typeof ProductsIdRoute
-  ProductsIndexRoute: typeof ProductsIndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/users': {
-      id: '/users'
-      path: '/users'
-      fullPath: '/users'
-      preLoaderRoute: typeof UsersRouteImport
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/teams': {
-      id: '/teams'
-      path: '/teams'
-      fullPath: '/teams'
-      preLoaderRoute: typeof TeamsRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/tasks': {
-      id: '/tasks'
-      path: '/tasks'
-      fullPath: '/tasks'
-      preLoaderRoute: typeof TasksRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/roadmap': {
-      id: '/roadmap'
-      path: '/roadmap'
-      fullPath: '/roadmap'
-      preLoaderRoute: typeof RoadmapRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/risks': {
-      id: '/risks'
-      path: '/risks'
-      fullPath: '/risks'
-      preLoaderRoute: typeof RisksRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/profile': {
-      id: '/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof ProfileRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/permissoes': {
-      id: '/permissoes'
-      path: '/permissoes'
-      fullPath: '/permissoes'
-      preLoaderRoute: typeof PermissoesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/marketing': {
-      id: '/marketing'
-      path: '/marketing'
-      fullPath: '/marketing'
-      preLoaderRoute: typeof MarketingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/launches': {
-      id: '/launches'
-      path: '/launches'
-      fullPath: '/launches'
-      preLoaderRoute: typeof LaunchesRouteImport
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -320,66 +170,68 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/products/': {
-      id: '/products/'
-      path: '/products'
-      fullPath: '/products/'
-      preLoaderRoute: typeof ProductsIndexRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_authenticated/seguranca': {
+      id: '/_authenticated/seguranca'
+      path: '/seguranca'
+      fullPath: '/seguranca'
+      preLoaderRoute: typeof AuthenticatedSegurancaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/launches/': {
-      id: '/launches/'
-      path: '/'
-      fullPath: '/launches/'
-      preLoaderRoute: typeof LaunchesIndexRouteImport
-      parentRoute: typeof LaunchesRoute
+    '/_authenticated/administracao': {
+      id: '/_authenticated/administracao'
+      path: '/administracao'
+      fullPath: '/administracao'
+      preLoaderRoute: typeof AuthenticatedAdministracaoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/products/$id': {
-      id: '/products/$id'
-      path: '/products/$id'
-      fullPath: '/products/$id'
-      preLoaderRoute: typeof ProductsIdRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_authenticated/produtos/': {
+      id: '/_authenticated/produtos/'
+      path: '/produtos'
+      fullPath: '/produtos/'
+      preLoaderRoute: typeof AuthenticatedProdutosIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/launches/$id': {
-      id: '/launches/$id'
-      path: '/$id'
-      fullPath: '/launches/$id'
-      preLoaderRoute: typeof LaunchesIdRouteImport
-      parentRoute: typeof LaunchesRoute
+    '/_authenticated/produtos/$id': {
+      id: '/_authenticated/produtos/$id'
+      path: '/produtos/$id'
+      fullPath: '/produtos/$id'
+      preLoaderRoute: typeof AuthenticatedProdutosIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/modulos/$slug': {
+      id: '/_authenticated/modulos/$slug'
+      path: '/modulos/$slug'
+      fullPath: '/modulos/$slug'
+      preLoaderRoute: typeof AuthenticatedModulosSlugRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
   }
 }
 
-interface LaunchesRouteChildren {
-  LaunchesIdRoute: typeof LaunchesIdRoute
-  LaunchesIndexRoute: typeof LaunchesIndexRoute
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdministracaoRoute: typeof AuthenticatedAdministracaoRoute
+  AuthenticatedSegurancaRoute: typeof AuthenticatedSegurancaRoute
+  AuthenticatedModulosSlugRoute: typeof AuthenticatedModulosSlugRoute
+  AuthenticatedProdutosIdRoute: typeof AuthenticatedProdutosIdRoute
+  AuthenticatedProdutosIndexRoute: typeof AuthenticatedProdutosIndexRoute
 }
 
-const LaunchesRouteChildren: LaunchesRouteChildren = {
-  LaunchesIdRoute: LaunchesIdRoute,
-  LaunchesIndexRoute: LaunchesIndexRoute,
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdministracaoRoute: AuthenticatedAdministracaoRoute,
+  AuthenticatedSegurancaRoute: AuthenticatedSegurancaRoute,
+  AuthenticatedModulosSlugRoute: AuthenticatedModulosSlugRoute,
+  AuthenticatedProdutosIdRoute: AuthenticatedProdutosIdRoute,
+  AuthenticatedProdutosIndexRoute: AuthenticatedProdutosIndexRoute,
 }
 
-const LaunchesRouteWithChildren = LaunchesRoute._addFileChildren(
-  LaunchesRouteChildren,
-)
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  LaunchesRoute: LaunchesRouteWithChildren,
-  LoginRoute: LoginRoute,
-  MarketingRoute: MarketingRoute,
-  PermissoesRoute: PermissoesRoute,
-  ProfileRoute: ProfileRoute,
-  RisksRoute: RisksRoute,
-  RoadmapRoute: RoadmapRoute,
-  SettingsRoute: SettingsRoute,
-  TasksRoute: TasksRoute,
-  TeamsRoute: TeamsRoute,
-  UsersRoute: UsersRoute,
-  ProductsIdRoute: ProductsIdRoute,
-  ProductsIndexRoute: ProductsIndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
