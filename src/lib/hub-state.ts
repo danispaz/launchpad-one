@@ -74,6 +74,11 @@ function text(value: Json | undefined): string {
 function keyOf(labels: Record<string, string>, label: Json | undefined, fallback: string): string {
   return Object.entries(labels).find(([, candidate]) => candidate === label)?.[0] ?? fallback;
 }
+function withoutDerived(item: JsonObject): JsonObject {
+  const kept: JsonObject = {};
+  for (const [key, value] of Object.entries(item)) if (!key.startsWith("_")) kept[key] = value;
+  return kept;
+}
 function byNewest(a: JsonObject, b: JsonObject): number {
   return text(b["at"]).localeCompare(text(a["at"]));
 }
@@ -139,13 +144,14 @@ export function mergeState(input: {
 export function splitState(state: JsonObject, hiddenLinks: HiddenLinks): HubSplit {
   const products: Record<string, ProductSplit> = {};
   const all = objects(state["products"]);
-  const ids = new Set(all.map((product) => text(product["id"])));
 
   for (const product of all) {
     const id = text(product["id"]);
     if (!id) continue;
     const core: JsonObject = {};
     for (const [key, value] of Object.entries(product)) if (!HEADER_KEYS.has(key)) core[key] = value;
+    // The screens cache computed scores on each readiness dimension while drawing; those are not content.
+    if (Array.isArray(core["readiness"])) core["readiness"] = objects(core["readiness"]).map(withoutDerived);
 
     const slices = { core } as Record<ProductSlice, StoredJson>;
     for (const list of PID_LISTS) slices[list] = objects(state[list]).filter((item) => item["pid"] === id);
@@ -179,10 +185,10 @@ export function splitState(state: JsonObject, hiddenLinks: HiddenLinks): HubSpli
     shared: {
       team: objects(state["team"]),
       settings,
-      // Entries about the portfolio as a whole, or about a product that no longer exists.
-      history: objects(state["history"]).filter((item) => !ids.has(text(item["pid"]))).slice(0, HISTORY_LIMIT),
-      // Opportunities about the portfolio itself, such as a gap no product covers.
-      opps: objects(state["opps"]).filter((item) => !ids.has(text(item["from"]))),
+      // Only what was written about the portfolio as a whole. Items of a product never move here,
+      // not even when the product is deleted: shared data is readable by every active person.
+      history: objects(state["history"]).filter((item) => !text(item["pid"])).slice(0, HISTORY_LIMIT),
+      opps: objects(state["opps"]).filter((item) => !text(item["from"])),
     },
   };
 }

@@ -25,6 +25,24 @@ describe("hub state", () => {
     expect(split.shared.history).toEqual([{ at: "2026-12-01", pid: null, text: "geral" }]);
   });
 
+  it("never moves what belonged to a deleted product into the shared data", () => {
+    const { state, hiddenLinks } = mergeState({ rows: [row("a", "A")], slices: [], shared: [], userName: "Dani" });
+    state["history"] = [{ at: "2026-12-02", pid: "deleted", text: "restrito" }, { at: "2026-12-01", pid: null, text: "geral" }];
+    state["opps"] = [{ id: "o", from: "deleted", opp: "restrita" }];
+    const split = splitState(state, hiddenLinks);
+    expect(split.shared.history).toEqual([{ at: "2026-12-01", pid: null, text: "geral" }]);
+    expect(split.shared.opps).toEqual([]);
+  });
+
+  it("does not treat scores computed while drawing as a change to the product", () => {
+    const slices: SliceRow[] = [{ product_id: "a", slice: "core", data: { readiness: [{ id: "d1", items: [] }] } }];
+    const { state, hiddenLinks } = mergeState({ rows: [row("a", "A")], slices, shared: [], userName: "Dani" });
+    const before = JSON.stringify(splitState(state, hiddenLinks).products["a"]?.slices.core);
+    const product = (state["products"] as { readiness: Record<string, unknown>[] }[])[0];
+    Object.assign(product?.readiness[0] ?? {}, { _score: 40, _n: 3 });
+    expect(JSON.stringify(splitState(state, hiddenLinks).products["a"]?.slices.core)).toBe(before);
+  });
+
   it("keeps an opportunity that belongs to no product with the shared data", () => {
     const { state, hiddenLinks } = mergeState({ rows: [row("a", "A")], slices: [], shared: [{ key: "opps", data: [{ id: "o1", from: null, opp: "Lacuna" }] }], userName: "Dani" });
     state["opps"] = [...(state["opps"] as []), { id: "o2", from: "a", opp: "Cross-sell" }];

@@ -142,6 +142,14 @@ export function createHubSaver(options: { userId: string; onStatus: (status: Sav
     return result;
   }
 
+  /** After a refusal or failure nothing more is written until the screens load again and set a new baseline. */
+  function stop(message: string) {
+    clearTimeout(timer);
+    pending = null;
+    saved = null;
+    options.onStatus({ kind: "error", message });
+  }
+
   async function run(): Promise<void> {
     while (pending !== null && saved) {
       const json = pending;
@@ -150,11 +158,11 @@ export function createHubSaver(options: { userId: string; onStatus: (status: Sav
       options.onStatus({ kind: "saving" });
       try {
         const outcome = await persist(splitState(JSON.parse(json) as JsonObject, hidden), base);
-        if (outcome.denied) options.onStatus({ kind: "error", message: DENIED });
-        else if (outcome.failed) options.onStatus({ kind: "error", message: FAILED });
+        if (outcome.denied) stop(DENIED);
+        else if (outcome.failed) stop(FAILED);
         else options.onStatus({ kind: "saved" });
       } catch {
-        options.onStatus({ kind: "error", message: FAILED });
+        stop(FAILED);
       }
     }
   }
@@ -177,6 +185,7 @@ export function createHubSaver(options: { userId: string; onStatus: (status: Sav
       saved = splitState(JSON.parse(stateJson) as JsonObject, hidden);
     },
     queue(stateJson: string) {
+      if (!saved) return;
       pending = stateJson;
       clearTimeout(timer);
       timer = setTimeout(() => void start(), SAVE_DELAY_MS);

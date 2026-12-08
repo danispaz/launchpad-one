@@ -19,6 +19,7 @@ sub1('<title>Product Launch Hub</title>', '<title>Product Launch Hub</title>\n<m
 
 # 2. state comes from and goes to the host page (database), only screen preferences stay in the browser
 rx1(r"function load\(\)\{.*?\n\}\nfunction migrate\(\)\{", r"""const UIKEY='plh_ui_v1';
+let HALT=false;
 let PERM={editable:{},canCreate:false,isSuperadmin:false,roleLabel:''};
 const bridge=()=>{try{return window.parent!==window?(window.parent.__plhBridge||null):null}catch(e){return null}};
 async function waitBridge(){for(let i=0;i<120;i++){const b=bridge();if(b)return b;await new Promise(r=>setTimeout(r,50))}return null}
@@ -32,7 +33,7 @@ async function load(){
 function blankBody(){return {color:'#52525b',bu:'',type:'servico',revenue:'Recorrente',entry:false,audience:[],sheets:{},fronts:mkFronts(),readiness:buildReady({},0,9).map(dm=>(dm.items.forEach(i=>i.status='Pendente'),dm)),gonogo:{decision:'Aguardando decisão',notes:'',by:'',date:'',history:[]},pricing:{inputs:{preco:0,precoMin:0,precoMerc:0,desconto:0,comissao:0,impostos:14.25,custoEntrega:0,horas:0,custoHora:0,fixos:0,iniciais:0,novos:0,churn:0,margemAlvo:30,valorPerc:0,economia:0},status:{},scen:'base'},kpis:[],market:{unit:'R$/ano'},competitors:[],swot:{S:[],W:[],O:[],T:[]},insights:[],plans:[],report:{summary:'',evolution:'',support:'',forecast:''}}}
 function migrate(){S.products.forEach(p=>{const b=blankBody();Object.keys(b).forEach(k=>{if(p[k]==null)p[k]=b[k]})});""")
 sub1("function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){console.warn('localStorage indisponível',e)}}",
-     "function save(){try{localStorage.setItem(UIKEY,JSON.stringify(S.ui))}catch(e){}const b=bridge();if(!b)return;const {ui,...rest}=S;b.save(JSON.stringify(rest))}")
+     "function save(){try{localStorage.setItem(UIKEY,JSON.stringify(S.ui))}catch(e){}const b=bridge();if(!b||HALT)return;const {ui,...rest}=S;b.save(JSON.stringify(rest))}")
 
 # 3. no bundled example data
 a = s.index("/* =========================================================\n   Dados iniciais")
@@ -73,6 +74,9 @@ sub1("""<span>Dados demonstrativos</span></button>
      """<span>Dados demonstrativos</span></button>${pg.prod&&cur()&&!PERM.editable[cur().id]?`<span class="demo-chip" title="Você pode consultar este produto, mas não alterar">${ic('lock','sm')}<span>Somente leitura</span></span>`:''}
   <button class="btn pri" data-a="newActivity">""")
 
+# 7b. a deleted product leaves no trace readable by people who could not see it
+sub1("commit(`Produto excluído: ${p.name}.`,null,'Produto')", "commit('Um produto foi excluído.',null,'Produto')")
+
 # 8. start-up through the host page
 sub1("""window.addEventListener('hashchange',render);
 load();
@@ -82,7 +86,8 @@ render();
 A.openSecurity=()=>bridge().open('security','');
 A.openAccess=el=>bridge().open('access',el.dataset.id);
 A.signOut=()=>bridge().signOut();
-async function onBridgeStatus(json){const st=JSON.parse(json);if(st.kind!=='error')return;toast(st.message,'alert-triangle');try{await load();render()}catch(e){console.error(e)}}
+async function onBridgeStatus(json){const st=JSON.parse(json);if(st.kind!=='error')return;HALT=true;clearTimeout(saveT);closeModal();toast(st.message,'alert-triangle');
+  try{await load();HALT=false;render()}catch(e){console.error(e);$('#main').innerHTML='<div class="page"><div class="callout er"><div class="m"><b>Não foi possível recarregar os dados.</b><div class="sm">Recarregue a página para continuar. Nada mais será salvo até lá.</div></div></div></div>'}}
 window.addEventListener('hashchange',()=>{if(!S)return;render();const b=bridge();if(b)b.route(location.hash)});
 (async()=>{
   const b=await waitBridge();

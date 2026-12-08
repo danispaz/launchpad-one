@@ -89,8 +89,8 @@ begin
   update public.product_data set data = '[1]' where product_id = c3; get diagnostics n = row_count; if n <> 0 then raise exception 'FAIL 8e: superadmin changed product content'; end if;
   ok := false; begin insert into public.product_data (product_id, slice, data) values (c3, 'stake', '[]') on conflict (product_id, slice) do update set data = excluded.data; exception when others then ok := true; end;
   if not ok then raise exception 'FAIL 8f: superadmin wrote product content'; end if;
-  perform public.load_demo_workspace(jsonb_build_object('products', jsonb_build_object(c3::text, jsonb_build_object('acts', '["overwritten"]'::jsonb))));
-  if (select data from public.product_data where product_id = c3 and slice = 'acts') = '["overwritten"]'::jsonb then raise exception 'FAIL 8g: demo loader overwrote existing content'; end if;
+  ok := false; begin perform public.load_demo_workspace(jsonb_build_object('products', jsonb_build_object(c3::text, jsonb_build_object('stake', '["x"]'::jsonb)))); exception when others then ok := true; end;
+  if not ok then raise exception 'FAIL 8g: superadmin wrote content through the demo loader'; end if;
   execute 'reset role';
   select count(*) into n from public.audit_log where table_name = 'product_data' and product_id = c3 and new_data ? 'bytes';
   if n < 1 then raise exception 'FAIL 8h: product content write was not audited'; end if;

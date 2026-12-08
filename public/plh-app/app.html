@@ -619,6 +619,7 @@ const emptyState=(t,d='',act='',icon='inbox')=>`<div class="empty"><div class="e
 /* ---------- estado ---------- */
 let S;
 const UIKEY='plh_ui_v1';
+let HALT=false;
 let PERM={editable:{},canCreate:false,isSuperadmin:false,roleLabel:''};
 const bridge=()=>{try{return window.parent!==window?(window.parent.__plhBridge||null):null}catch(e){return null}};
 async function waitBridge(){for(let i=0;i<120;i++){const b=bridge();if(b)return b;await new Promise(r=>setTimeout(r,50))}return null}
@@ -632,7 +633,7 @@ async function load(){
 function blankBody(){return {color:'#52525b',bu:'',type:'servico',revenue:'Recorrente',entry:false,audience:[],sheets:{},fronts:mkFronts(),readiness:buildReady({},0,9).map(dm=>(dm.items.forEach(i=>i.status='Pendente'),dm)),gonogo:{decision:'Aguardando decisão',notes:'',by:'',date:'',history:[]},pricing:{inputs:{preco:0,precoMin:0,precoMerc:0,desconto:0,comissao:0,impostos:14.25,custoEntrega:0,horas:0,custoHora:0,fixos:0,iniciais:0,novos:0,churn:0,margemAlvo:30,valorPerc:0,economia:0},status:{},scen:'base'},kpis:[],market:{unit:'R$/ano'},competitors:[],swot:{S:[],W:[],O:[],T:[]},insights:[],plans:[],report:{summary:'',evolution:'',support:'',forecast:''}}}
 function migrate(){S.products.forEach(p=>{const b=blankBody();Object.keys(b).forEach(k=>{if(p[k]==null)p[k]=b[k]})});S.ui=Object.assign({page:'overview',pid:S.products[0]?.id,f:{},sort:{},tab:{},open:{},collapsed:false},S.ui||{});['f','sort','tab','open'].forEach(k=>S.ui[k]=S.ui[k]||{});}
 let saveT;
-function save(){try{localStorage.setItem(UIKEY,JSON.stringify(S.ui))}catch(e){}const b=bridge();if(!b)return;const {ui,...rest}=S;b.save(JSON.stringify(rest))}
+function save(){try{localStorage.setItem(UIKEY,JSON.stringify(S.ui))}catch(e){}const b=bridge();if(!b||HALT)return;const {ui,...rest}=S;b.save(JSON.stringify(rest))}
 function saveSoon(){clearTimeout(saveT);saveT=setTimeout(save,300)}
 function log(text,pid,type='Atualização'){S.history.unshift({id:uid(),at:new Date().toISOString(),pid:pid||null,type,text,by:S.settings.user});if(S.history.length>800)S.history.length=800}
 function touch(pid){const p=prod(pid);if(p)p.updatedAt=new Date().toISOString()}
@@ -1645,7 +1646,7 @@ A.editProduct=el=>{const p=prod(el.dataset.id)||cur();modal({title:'Editar produ
   save:d=>{d.audience=d.audienceTxt?d.audienceTxt.split(',').map(x=>x.trim()).filter(Boolean):[];delete d.audienceTxt;const ch=['stage','health','launch','owner'].filter(k=>p[k]!==d[k]).map(k=>({stage:'estágio',health:'status',launch:'lançamento',owner:'responsável'}[k]+': '+(k==='launch'?fd(d[k]):d[k])));Object.assign(p,d);commit(`Produto ${p.name} atualizado${ch.length?' — '+ch.join(', '):''}.`,p.id,'Produto')}})};
 A.delProduct=el=>{const p=prod(el.dataset.id);const n=actsOf(p.id).length;confirmDlg(`Excluir o produto <b>${esc(p.name)}</b>? Também serão excluídos ${n} atividades, riscos, decisões, stakeholders, documentos, conexões e versões do Status Report ligados a ele.`,()=>{
   const id=p.id;S.products=S.products.filter(x=>x.id!==id);['acts','risks','decs','stake','docs','reports'].forEach(k=>S[k]=S[k].filter(x=>x.pid!==id));S.links=S.links.filter(l=>l.from!==id&&l.to!==id);S.opps=S.opps.filter(o=>o.from!==id);S.opps.forEach(o=>{if(o.to===id)o.to=null});
-  if(S.ui.pid===id)S.ui.pid=S.products[0]?.id;commit(`Produto excluído: ${p.name}.`,null,'Produto')})};
+  if(S.ui.pid===id)S.ui.pid=S.products[0]?.id;commit('Um produto foi excluído.',null,'Produto')})};
 
 PAGEFN.manage=()=>`<div class="ph-row"><div><h1>Gerenciar produtos</h1><div class="sub">Cadastro, edição e exclusão de produtos do portfólio.</div></div><span class="sp"></span><button class="btn pri" data-a="newProduct">${ic('plus')}Novo produto</button></div>
   ${table([{h:'Produto',r:p=>`<div style="display:flex;align-items:center;gap:9px">${pmark(p)}<div class="name">${esc(p.name)}<small>${esc(p.short||'')}</small></div></div>`},{h:'Categoria',r:p=>`<span class="sm">${esc(p.category)}</span>`},{h:'Unidade',r:p=>esc(p.bu)},{h:'Responsável',r:p=>person(p.owner)},{h:'Patrocinador',r:p=>person(p.sponsor)},{h:'Estágio',r:p=>pill(p.stage)},{h:'Receita',r:p=>`<span class="sm">${esc(p.revenue||'—')}</span>`},{h:'Dados',r:p=>p.demo?'<span class="tag">DEMO</span>':'<span class="tag src">REAL</span>'},{h:'Atualizado',r:p=>`<span class="sm mu nowrap">${rel(p.updatedAt)}</span>`},{h:'',w:'140px',r:p=>`<div class="act" style="opacity:1"><button class="ib sm" data-a="openProduct" data-id="${p.id}" title="Abrir">${ic('arrow-up-right','sm')}</button><button class="ib sm" data-a="openAccess" data-id="${p.id}" title="Pessoas com acesso">${ic('users','sm')}</button><button class="ib sm" data-a="editProduct" data-id="${p.id}" title="Editar">${ic('pencil','sm')}</button><button class="ib sm" data-a="delProduct" data-id="${p.id}" title="Excluir">${ic('trash-2','sm')}</button></div>`}],S.products,{empty:'Nenhum produto.',emptyAct:`<button class="btn" data-a="newProduct">${ic('plus')}Novo produto</button>`})}`;
@@ -1712,7 +1713,8 @@ A.openAdmin=()=>bridge().open('admin','');
 A.openSecurity=()=>bridge().open('security','');
 A.openAccess=el=>bridge().open('access',el.dataset.id);
 A.signOut=()=>bridge().signOut();
-async function onBridgeStatus(json){const st=JSON.parse(json);if(st.kind!=='error')return;toast(st.message,'alert-triangle');try{await load();render()}catch(e){console.error(e)}}
+async function onBridgeStatus(json){const st=JSON.parse(json);if(st.kind!=='error')return;HALT=true;clearTimeout(saveT);closeModal();toast(st.message,'alert-triangle');
+  try{await load();HALT=false;render()}catch(e){console.error(e);$('#main').innerHTML='<div class="page"><div class="callout er"><div class="m"><b>Não foi possível recarregar os dados.</b><div class="sm">Recarregue a página para continuar. Nada mais será salvo até lá.</div></div></div></div>'}}
 window.addEventListener('hashchange',()=>{if(!S)return;render();const b=bridge();if(b)b.route(location.hash)});
 (async()=>{
   const b=await waitBridge();

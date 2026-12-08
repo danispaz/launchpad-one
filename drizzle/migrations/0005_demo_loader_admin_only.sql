@@ -1,0 +1,1 @@
+revoke execute on function public.load_demo_workspace(jsonb) from authenticated, anon, public;
