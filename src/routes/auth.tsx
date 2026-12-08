@@ -87,12 +87,14 @@ function AuthPage() {
       return continueAfterPassword();
     }
     if (mode === "primeiro-acesso") {
-      const { error: signUpError } = await supabase.auth.signUp({
+      const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
         email: values.email,
         password: values.password,
         options: { emailRedirectTo: window.location.origin, data: { nome: values.nome } },
       });
       if (signUpError) return setError("Não foi possível criar a conta. Confirme se este e-mail recebeu um convite e use uma senha forte.");
+      // Without e-mail confirmation the account is already signed in.
+      if (signUpData.session) return continueAfterPassword();
       setNotice("Conta criada. Confirme o seu e-mail pelo link que enviamos e depois entre.");
       return setMode("entrar");
     }
