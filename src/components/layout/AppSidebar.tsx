@@ -21,16 +21,8 @@ function SidebarLink({ item, collapsed, onNavigate }: { item: NavItem; collapsed
       <span className={cn("truncate", collapsed && "md:sr-only")}>{item.title}</span>
     </>
   );
-  const shared = { className: itemClass, activeProps: { className: activeClass }, onClick: onNavigate, title: item.title };
-  if (item.target.kind === "route") {
-    return (
-      <Link to={item.target.to} {...shared}>
-        {content}
-      </Link>
-    );
-  }
   return (
-    <Link to="/modulos/$slug" params={{ slug: item.target.slug }} {...shared}>
+    <Link to={item.to} className={itemClass} activeProps={{ className: activeClass }} onClick={onNavigate} title={item.title}>
       {content}
     </Link>
   );

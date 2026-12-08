@@ -15,14 +15,14 @@ function Missing() {
     <div className="mx-auto mt-12 max-w-md rounded-lg border bg-card p-8 text-center">
       <h1 className="text-lg font-semibold">Produto não disponível</h1>
       <p className="mt-2 text-sm text-muted-foreground">O produto não existe ou está fora do seu nível de acesso.</p>
-      <Link to="/produtos" className="mt-6 inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">
-        Voltar para o portfólio
+      <Link to="/hub" className="mt-6 inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+        Voltar para a Central
       </Link>
     </div>
   );
 }
 
-export const Route = createFileRoute("/_authenticated/produtos/$id")({
+export const Route = createFileRoute("/_authenticated/_shell/produtos/$id")({
   loader: async ({ context, params }) => {
     const product = await context.queryClient.ensureQueryData(productQueryOptions(params.id));
     return { name: product.name };
@@ -60,9 +60,9 @@ function ProductPage() {
 
   return (
     <>
-      <Link to="/produtos" className="mb-3 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground">
+      <Link to="/hub" className="mb-3 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground">
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-        Portfólio de produtos
+        Central de Produtos
       </Link>
       <div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         <div className="min-w-0">

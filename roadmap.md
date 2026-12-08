@@ -1,16 +1,12 @@
 # Roadmap — Product Launch Hub
 
-Approved plan: `.lovable/plan/product-launch-hub-phased-plan-clean-slate-2026-12-08.md`
-Target screens: the uploaded reference prototype (see project memory).
+Target: the owner's HTML file, shown as-is inside the app (see AGENTS.md and project memory).
 
 - [x] Remove the old app
-- [x] Security foundation: roles, clearance, memberships, invitations, audit log, private storage rules, access-rule tests
-- [x] New visual, sign-in, password reset, two-step verification page, users and access administration
-- [x] Reference: menu structure, Visão geral, Portfólio de produtos, product page with members
-- [ ] First superadmin invitation — waits on the email from the owner
-- [ ] Two-step verification confirmed with a real account (the automated test session cannot enroll)
-- [ ] Reference: active-product switcher, Calendário de lançamentos, Roadmap consolidado
-- [ ] Reference: Plano de atividades, Riscos e dependências, Decisões estratégicas (also feed the two empty lists on Visão geral)
-- [ ] Reference: Status Report, Launch Readiness, Indicadores, Stakeholders, Histórico
-- [ ] Reference: Estratégia, Discovery, Modelagem comercial, Precificação, Go-to-Market, Conexões
-- [ ] Reference: Documentação, Equipes e responsáveis, Configurações, exports
+- [x] Security foundation: roles, clearance, memberships, invitations, audit log, access-rule tests
+- [x] Sign-in without e-mail confirmation (owner's request), password reset, two-step verification page, users and access administration
+- [x] All 22 screens of the owner's file running at `/hub`, with content saved in the database per product
+- [x] Fictitious example content loaded for the seven demo products (owner confirmed: keep fictitious)
+- [ ] Editing checked end to end with an account that may edit — waits on the owner's answer about giving her account edit rights (today it is superadmin, read-only for product content)
+- [ ] Two-step verification confirmed with a real account (the automated session cannot enroll)
+- [ ] Classification (C0–C4) of a product chosen from the hub's product form (today new products start at C1; changing it is not on any screen)

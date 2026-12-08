@@ -1,5 +1,5 @@
 -- Access-rule checks for the Product Launch Hub.
--- Run as the database owner with :uid replaced by the id of an existing account that has no roles.
+-- Run as the database owner with the id of any existing account in `u`; its roles are set aside inside the rolled-back block.
 -- Every change is rolled back: the block always ends by raising. Success ends with ALL_ACCESS_CHECKS_PASSED.
 do $$
 declare
@@ -9,6 +9,10 @@ begin
   select id into c2 from public.products where short_name = 'Reforma Tributária';   -- C2
   select id into c1 from public.products where short_name = 'Créditos Fiscais';     -- C1
   select id into c3 from public.products where short_name = 'Recebíveis';           -- C3
+  delete from public.user_roles where user_id = u; delete from public.product_members where user_id = u;
+  update public.user_clearances set level = 0 where user_id = u;
+  insert into public.product_data (product_id, slice, data) values (c2, 'acts', '[]'), (c3, 'acts', '[]') on conflict (product_id, slice) do nothing;
+  insert into public.hub_shared (key, data) values ('team', '[]') on conflict (key) do nothing;
   perform set_config('request.jwt.claims', json_build_object('sub', u, 'role', 'authenticated')::text, true);
 
   -- 1. account without a role sees no business data
@@ -16,6 +20,8 @@ begin
   select count(*) into n from public.products;      if n <> 0 then raise exception 'FAIL 1a: no-role user sees % products', n; end if;
   select count(*) into n from public.departments;   if n <> 0 then raise exception 'FAIL 1b: no-role user sees departments'; end if;
   select count(*) into n from public.profiles;      if n <> 1 then raise exception 'FAIL 1c: expected only own profile, got %', n; end if;
+  select count(*) into n from public.product_data;  if n <> 0 then raise exception 'FAIL 1d: no-role user reads product content'; end if;
+  select count(*) into n from public.hub_shared;    if n <> 0 then raise exception 'FAIL 1e: no-role user reads shared hub data'; end if;
   -- 2. nobody can grant themselves a role
   ok := false; begin insert into public.user_roles (user_id, role) values (u, 'superadmin'); exception when others then ok := true; end;
   if not ok then raise exception 'FAIL 2: self role escalation allowed'; end if;
@@ -47,6 +53,17 @@ begin
   if not ok then raise exception 'FAIL 6c: colaborador created a product'; end if;
   ok := false; begin insert into public.user_roles (user_id, role) values (gen_random_uuid(), 'diretoria'); exception when others then ok := true; end;
   if not ok then raise exception 'FAIL 6d: colaborador granted a role'; end if;
+  -- 6e-6i. product content follows the product: readable within clearance and membership, never writable by a reader
+  select count(*) into n from public.product_data where product_id = c2; if n < 1 then raise exception 'FAIL 6e: member cannot read content of own product'; end if;
+  select count(*) into n from public.product_data where product_id <> c2; if n <> 0 then raise exception 'FAIL 6f: content of other products visible'; end if;
+  update public.product_data set data = '[1]' where product_id = c2; get diagnostics n = row_count; if n <> 0 then raise exception 'FAIL 6g: reader changed product content'; end if;
+  ok := false; begin insert into public.product_data (product_id, slice, data) values (c2, 'risks', '[]') on conflict (product_id, slice) do update set data = excluded.data; exception when others then ok := true; end;
+  if not ok then raise exception 'FAIL 6h: reader wrote product content'; end if;
+  select count(*) into n from public.hub_shared; if n < 1 then raise exception 'FAIL 6i: active user cannot read shared hub data'; end if;
+  ok := false; begin insert into public.hub_shared (key, data) values ('settings', '{}') on conflict (key) do update set data = excluded.data; exception when others then ok := true; end;
+  if not ok then raise exception 'FAIL 6j: colaborador wrote shared hub data'; end if;
+  ok := false; begin perform public.load_demo_workspace('{}'::jsonb); exception when others then ok := true; end;
+  if not ok then raise exception 'FAIL 6k: colaborador loaded demo content'; end if;
 
   -- 7. audit log is append-only even for the database owner
   execute 'reset role';
@@ -68,6 +85,16 @@ begin
   if not ok then raise exception 'FAIL 8c: superadmin created a product'; end if;
   ok := false; begin insert into public.user_roles (user_id, role) values (u, 'diretoria'); exception when others then ok := true; end;
   if not ok then raise exception 'FAIL 8d: superadmin granted itself diretoria'; end if;
+  -- 8e-8h. superadmin reads content, cannot change it, and the demo loader never overwrites
+  update public.product_data set data = '[1]' where product_id = c3; get diagnostics n = row_count; if n <> 0 then raise exception 'FAIL 8e: superadmin changed product content'; end if;
+  ok := false; begin insert into public.product_data (product_id, slice, data) values (c3, 'stake', '[]') on conflict (product_id, slice) do update set data = excluded.data; exception when others then ok := true; end;
+  if not ok then raise exception 'FAIL 8f: superadmin wrote product content'; end if;
+  perform public.load_demo_workspace(jsonb_build_object('products', jsonb_build_object(c3::text, jsonb_build_object('acts', '["overwritten"]'::jsonb))));
+  if (select data from public.product_data where product_id = c3 and slice = 'acts') = '["overwritten"]'::jsonb then raise exception 'FAIL 8g: demo loader overwrote existing content'; end if;
+  execute 'reset role';
+  select count(*) into n from public.audit_log where table_name = 'product_data' and product_id = c3 and new_data ? 'bytes';
+  if n < 1 then raise exception 'FAIL 8h: product content write was not audited'; end if;
+  execute 'set local role authenticated';
 
   -- gestão de produto with clearance C1: creates within clearance and becomes the responsible member
   execute 'reset role';
@@ -79,12 +106,20 @@ begin
   update public.products set health = 'atencao' where id = '99999999-0000-4000-8000-000000000001'; get diagnostics n = row_count; if n <> 1 then raise exception 'FAIL 9b: responsible member cannot edit'; end if;
   ok := false; begin insert into public.products (name, category, classification, created_by) values ('x', 'consultoria', 3, u); exception when others then ok := true; end;
   if not ok then raise exception 'FAIL 9c: created a product above own clearance'; end if;
+  insert into public.product_data (product_id, slice, data) values ('99999999-0000-4000-8000-000000000001', 'acts', '[{"id":"a"}]') on conflict (product_id, slice) do update set data = excluded.data;
+  insert into public.product_data (product_id, slice, data) values ('99999999-0000-4000-8000-000000000001', 'acts', '[{"id":"b"}]') on conflict (product_id, slice) do update set data = excluded.data;
+  select count(*) into n from public.product_data where product_id = '99999999-0000-4000-8000-000000000001' and data = '[{"id":"b"}]'::jsonb and updated_by = u;
+  if n <> 1 then raise exception 'FAIL 9e: responsible member cannot save product content'; end if;
+  insert into public.hub_shared (key, data) values ('settings', '{"company":"x"}') on conflict (key) do update set data = excluded.data;
+  select count(*) into n from public.hub_shared where key = 'settings' and data = '{"company":"x"}'::jsonb; if n <> 1 then raise exception 'FAIL 9f: gestão de produto cannot save shared hub data'; end if;
   select count(*) into n from public.products where is_demo;       if n <> 0 then raise exception 'FAIL 9d: non-member sees demo products'; end if;
 
   -- 10. signed-out visitors have no table access at all
   execute 'reset role'; execute 'set local role anon';
   ok := false; begin select count(*) into n from public.products; exception when others then ok := true; end;
   if not ok then raise exception 'FAIL 10: anon can read products'; end if;
+  ok := false; begin select count(*) into n from public.product_data; exception when others then ok := true; end;
+  if not ok then raise exception 'FAIL 10b: anon can read product content'; end if;
   execute 'reset role';
 
   raise exception 'ALL_ACCESS_CHECKS_PASSED';

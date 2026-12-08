@@ -15,6 +15,27 @@
       "when": 1796760004710,
       "tag": "0001_align_products_with_reference",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796765155898,
+      "tag": "0002_hub_workspace_data",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796765504202,
+      "tag": "0003_hub_shared_portfolio_opportunities",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796765647126,
+      "tag": "0004_hub_data_no_anon_access",
+      "breakpoints": true
     }
   ]
 }

@@ -1,12 +1,10 @@
-import { useState } from "react";
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { ShieldOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { meQueryOptions } from "@/lib/me";
 import { useMe } from "@/hooks/useMe";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { AppTopBar } from "@/components/layout/AppTopBar";
-import { AppSidebar } from "@/components/layout/AppSidebar";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated")({
   // The session lives in the browser, so this gate cannot run on the server.
@@ -19,37 +17,38 @@ export const Route = createFileRoute("/_authenticated")({
     if (aal && aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") throw redirect({ to: "/auth" });
   },
   loader: ({ context }) => context.queryClient.ensureQueryData(meQueryOptions),
-  component: AuthenticatedLayout,
+  component: AuthenticatedGate,
 });
 
 function PendingAccess() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  async function handleSignOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    void navigate({ to: "/auth", replace: true });
+  }
+
   return (
-    <div className="mx-auto mt-16 max-w-md rounded-lg border bg-card p-8 text-center">
-      <ShieldOff className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" />
-      <h1 className="mt-4 text-lg font-semibold">Acesso ainda não liberado</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Sua conta não tem um papel atribuído. Peça ao administrador do sistema para liberar o seu acesso.
-      </p>
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="max-w-md rounded-lg border bg-card p-8 text-center">
+        <ShieldOff className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden="true" />
+        <h1 className="mt-4 text-lg font-semibold">Acesso ainda não liberado</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Sua conta não tem um papel atribuído. Peça ao administrador do sistema para liberar o seu acesso.
+        </p>
+        <Button variant="outline" className="mt-6" onClick={() => void handleSignOut()}>
+          Sair
+        </Button>
+      </div>
     </div>
   );
 }
 
-function AuthenticatedLayout() {
+/** Signed-in area: the hub itself, and the account/administration pages inside `_shell`. */
+function AuthenticatedGate() {
   const me = useMe();
-  const isMobile = useIsMobile();
-  const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  return (
-    <div className="min-h-screen bg-background">
-      <AppTopBar onToggleMenu={() => (isMobile ? setMobileOpen((open) => !open) : setCollapsed((value) => !value))} />
-      <div className="flex min-h-screen pt-14">
-        {mobileOpen && (
-          <button type="button" aria-label="Fechar menu" className="fixed inset-0 top-14 z-20 bg-foreground/30 md:hidden" onClick={() => setMobileOpen(false)} />
-        )}
-        <AppSidebar collapsed={collapsed} mobileOpen={mobileOpen} onNavigate={() => setMobileOpen(false)} />
-        <main className="min-w-0 flex-1 p-4 md:p-6">{me.roles.length === 0 ? <PendingAccess /> : <Outlet />}</main>
-      </div>
-    </div>
-  );
+  return me.roles.length === 0 ? <PendingAccess /> : <Outlet />;
 }

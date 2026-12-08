@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Field } from "@/components/common/fields";
 import { PageHeader } from "@/components/common/PageHeader";
 
-export const Route = createFileRoute("/_authenticated/seguranca")({
+export const Route = createFileRoute("/_authenticated/_shell/seguranca")({
   head: () => ({
     meta: [
       { title: "Segurança da conta — Product Launch Hub" },

@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/common/PageHeader";
 import { UsersPanel } from "@/components/admin/UsersPanel";
 import { InvitesPanel } from "@/components/admin/InvitesPanel";
 
-export const Route = createFileRoute("/_authenticated/administracao")({
+export const Route = createFileRoute("/_authenticated/_shell/administracao")({
   head: () => ({
     meta: [
       { title: "Administração — Product Launch Hub" },

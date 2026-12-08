@@ -1,0 +1,1 @@
+revoke all on public.product_data, public.hub_shared from anon, public;

@@ -159,6 +159,67 @@ export type Database = {
         }
         Relationships: []
       }
+      hub_shared: {
+        Row: {
+          created_at: string
+          data: NonNullable<Json>
+          key: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          data: NonNullable<Json>
+          key: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          data?: NonNullable<Json>
+          key?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      product_data: {
+        Row: {
+          created_at: string
+          data: NonNullable<Json>
+          product_id: string
+          slice: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          data: NonNullable<Json>
+          product_id: string
+          slice: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          data?: NonNullable<Json>
+          product_id?: string
+          slice?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_data_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_members: {
         Row: {
           added_by: string | null
@@ -426,6 +487,7 @@ export type Database = {
       }
       is_active_user: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_product_member: { Args: { _product_id: string }; Returns: boolean }
+      load_demo_workspace: { Args: { _payload: Json }; Returns: number }
       people_directory: {
         Args: Record<PropertyKey, never>
         Returns: {

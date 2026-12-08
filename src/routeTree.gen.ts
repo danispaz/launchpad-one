@@ -13,12 +13,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as AuthenticatedAdministracaoRouteImport } from './routes/_authenticated/administracao'
-import { Route as AuthenticatedSegurancaRouteImport } from './routes/_authenticated/seguranca'
-import { Route as AuthenticatedVisaoGeralRouteImport } from './routes/_authenticated/visao-geral'
-import { Route as AuthenticatedModulosSlugRouteImport } from './routes/_authenticated/modulos.$slug'
-import { Route as AuthenticatedProdutosIndexRouteImport } from './routes/_authenticated/produtos.index'
-import { Route as AuthenticatedProdutosIdRouteImport } from './routes/_authenticated/produtos.$id'
+import { Route as AuthenticatedShellRouteImport } from './routes/_authenticated/_shell'
+import { Route as AuthenticatedHubRouteImport } from './routes/_authenticated/hub'
+import { Route as AuthenticatedShellAdministracaoRouteImport } from './routes/_authenticated/_shell/administracao'
+import { Route as AuthenticatedShellSegurancaRouteImport } from './routes/_authenticated/_shell/seguranca'
+import { Route as AuthenticatedShellProdutosIdRouteImport } from './routes/_authenticated/_shell/produtos.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -39,61 +38,51 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAdministracaoRoute =
-  AuthenticatedAdministracaoRouteImport.update({
+const AuthenticatedShellRoute = AuthenticatedShellRouteImport.update({
+  id: '/_shell',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedHubRoute = AuthenticatedHubRouteImport.update({
+  id: '/hub',
+  path: '/hub',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedShellAdministracaoRoute =
+  AuthenticatedShellAdministracaoRouteImport.update({
     id: '/administracao',
     path: '/administracao',
-    getParentRoute: () => AuthenticatedRouteRoute,
+    getParentRoute: () => AuthenticatedShellRoute,
   } as any)
-const AuthenticatedSegurancaRoute = AuthenticatedSegurancaRouteImport.update({
-  id: '/seguranca',
-  path: '/seguranca',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedVisaoGeralRoute = AuthenticatedVisaoGeralRouteImport.update({
-  id: '/visao-geral',
-  path: '/visao-geral',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedModulosSlugRoute =
-  AuthenticatedModulosSlugRouteImport.update({
-    id: '/modulos/$slug',
-    path: '/modulos/$slug',
-    getParentRoute: () => AuthenticatedRouteRoute,
+const AuthenticatedShellSegurancaRoute =
+  AuthenticatedShellSegurancaRouteImport.update({
+    id: '/seguranca',
+    path: '/seguranca',
+    getParentRoute: () => AuthenticatedShellRoute,
   } as any)
-const AuthenticatedProdutosIndexRoute =
-  AuthenticatedProdutosIndexRouteImport.update({
-    id: '/produtos/',
-    path: '/produtos/',
-    getParentRoute: () => AuthenticatedRouteRoute,
+const AuthenticatedShellProdutosIdRoute =
+  AuthenticatedShellProdutosIdRouteImport.update({
+    id: '/produtos/$id',
+    path: '/produtos/$id',
+    getParentRoute: () => AuthenticatedShellRoute,
   } as any)
-const AuthenticatedProdutosIdRoute = AuthenticatedProdutosIdRouteImport.update({
-  id: '/produtos/$id',
-  path: '/produtos/$id',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/administracao': typeof AuthenticatedAdministracaoRoute
-  '/seguranca': typeof AuthenticatedSegurancaRoute
-  '/visao-geral': typeof AuthenticatedVisaoGeralRoute
-  '/modulos/$slug': typeof AuthenticatedModulosSlugRoute
-  '/produtos/$id': typeof AuthenticatedProdutosIdRoute
-  '/produtos/': typeof AuthenticatedProdutosIndexRoute
+  '/hub': typeof AuthenticatedHubRoute
+  '/administracao': typeof AuthenticatedShellAdministracaoRoute
+  '/seguranca': typeof AuthenticatedShellSegurancaRoute
+  '/produtos/$id': typeof AuthenticatedShellProdutosIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/administracao': typeof AuthenticatedAdministracaoRoute
-  '/seguranca': typeof AuthenticatedSegurancaRoute
-  '/visao-geral': typeof AuthenticatedVisaoGeralRoute
-  '/modulos/$slug': typeof AuthenticatedModulosSlugRoute
-  '/produtos/$id': typeof AuthenticatedProdutosIdRoute
-  '/produtos': typeof AuthenticatedProdutosIndexRoute
+  '/hub': typeof AuthenticatedHubRoute
+  '/administracao': typeof AuthenticatedShellAdministracaoRoute
+  '/seguranca': typeof AuthenticatedShellSegurancaRoute
+  '/produtos/$id': typeof AuthenticatedShellProdutosIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -101,12 +90,11 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/_authenticated/administracao': typeof AuthenticatedAdministracaoRoute
-  '/_authenticated/seguranca': typeof AuthenticatedSegurancaRoute
-  '/_authenticated/visao-geral': typeof AuthenticatedVisaoGeralRoute
-  '/_authenticated/modulos/$slug': typeof AuthenticatedModulosSlugRoute
-  '/_authenticated/produtos/$id': typeof AuthenticatedProdutosIdRoute
-  '/_authenticated/produtos/': typeof AuthenticatedProdutosIndexRoute
+  '/_authenticated/_shell': typeof AuthenticatedShellRouteWithChildren
+  '/_authenticated/hub': typeof AuthenticatedHubRoute
+  '/_authenticated/_shell/administracao': typeof AuthenticatedShellAdministracaoRoute
+  '/_authenticated/_shell/seguranca': typeof AuthenticatedShellSegurancaRoute
+  '/_authenticated/_shell/produtos/$id': typeof AuthenticatedShellProdutosIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -114,35 +102,30 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/hub'
     | '/administracao'
     | '/seguranca'
-    | '/visao-geral'
-    | '/modulos/$slug'
     | '/produtos/$id'
-    | '/produtos/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/hub'
     | '/administracao'
     | '/seguranca'
-    | '/visao-geral'
-    | '/modulos/$slug'
     | '/produtos/$id'
-    | '/produtos'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
     | '/reset-password'
-    | '/_authenticated/administracao'
-    | '/_authenticated/seguranca'
-    | '/_authenticated/visao-geral'
-    | '/_authenticated/modulos/$slug'
-    | '/_authenticated/produtos/$id'
-    | '/_authenticated/produtos/'
+    | '/_authenticated/_shell'
+    | '/_authenticated/hub'
+    | '/_authenticated/_shell/administracao'
+    | '/_authenticated/_shell/seguranca'
+    | '/_authenticated/_shell/produtos/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -182,67 +165,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/administracao': {
-      id: '/_authenticated/administracao'
+    '/_authenticated/_shell': {
+      id: '/_authenticated/_shell'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedShellRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/hub': {
+      id: '/_authenticated/hub'
+      path: '/hub'
+      fullPath: '/hub'
+      preLoaderRoute: typeof AuthenticatedHubRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/_shell/administracao': {
+      id: '/_authenticated/_shell/administracao'
       path: '/administracao'
       fullPath: '/administracao'
-      preLoaderRoute: typeof AuthenticatedAdministracaoRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      preLoaderRoute: typeof AuthenticatedShellAdministracaoRouteImport
+      parentRoute: typeof AuthenticatedShellRoute
     }
-    '/_authenticated/seguranca': {
-      id: '/_authenticated/seguranca'
+    '/_authenticated/_shell/seguranca': {
+      id: '/_authenticated/_shell/seguranca'
       path: '/seguranca'
       fullPath: '/seguranca'
-      preLoaderRoute: typeof AuthenticatedSegurancaRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      preLoaderRoute: typeof AuthenticatedShellSegurancaRouteImport
+      parentRoute: typeof AuthenticatedShellRoute
     }
-    '/_authenticated/visao-geral': {
-      id: '/_authenticated/visao-geral'
-      path: '/visao-geral'
-      fullPath: '/visao-geral'
-      preLoaderRoute: typeof AuthenticatedVisaoGeralRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/modulos/$slug': {
-      id: '/_authenticated/modulos/$slug'
-      path: '/modulos/$slug'
-      fullPath: '/modulos/$slug'
-      preLoaderRoute: typeof AuthenticatedModulosSlugRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/produtos/': {
-      id: '/_authenticated/produtos/'
-      path: '/produtos'
-      fullPath: '/produtos/'
-      preLoaderRoute: typeof AuthenticatedProdutosIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/produtos/$id': {
-      id: '/_authenticated/produtos/$id'
+    '/_authenticated/_shell/produtos/$id': {
+      id: '/_authenticated/_shell/produtos/$id'
       path: '/produtos/$id'
       fullPath: '/produtos/$id'
-      preLoaderRoute: typeof AuthenticatedProdutosIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      preLoaderRoute: typeof AuthenticatedShellProdutosIdRouteImport
+      parentRoute: typeof AuthenticatedShellRoute
     }
   }
 }
 
+interface AuthenticatedShellRouteChildren {
+  AuthenticatedShellAdministracaoRoute: typeof AuthenticatedShellAdministracaoRoute
+  AuthenticatedShellSegurancaRoute: typeof AuthenticatedShellSegurancaRoute
+  AuthenticatedShellProdutosIdRoute: typeof AuthenticatedShellProdutosIdRoute
+}
+
+const AuthenticatedShellRouteChildren: AuthenticatedShellRouteChildren = {
+  AuthenticatedShellAdministracaoRoute: AuthenticatedShellAdministracaoRoute,
+  AuthenticatedShellSegurancaRoute: AuthenticatedShellSegurancaRoute,
+  AuthenticatedShellProdutosIdRoute: AuthenticatedShellProdutosIdRoute,
+}
+
+const AuthenticatedShellRouteWithChildren =
+  AuthenticatedShellRoute._addFileChildren(AuthenticatedShellRouteChildren)
+
 interface AuthenticatedRouteRouteChildren {
-  AuthenticatedAdministracaoRoute: typeof AuthenticatedAdministracaoRoute
-  AuthenticatedSegurancaRoute: typeof AuthenticatedSegurancaRoute
-  AuthenticatedVisaoGeralRoute: typeof AuthenticatedVisaoGeralRoute
-  AuthenticatedModulosSlugRoute: typeof AuthenticatedModulosSlugRoute
-  AuthenticatedProdutosIdRoute: typeof AuthenticatedProdutosIdRoute
-  AuthenticatedProdutosIndexRoute: typeof AuthenticatedProdutosIndexRoute
+  AuthenticatedShellRoute: typeof AuthenticatedShellRouteWithChildren
+  AuthenticatedHubRoute: typeof AuthenticatedHubRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedAdministracaoRoute: AuthenticatedAdministracaoRoute,
-  AuthenticatedSegurancaRoute: AuthenticatedSegurancaRoute,
-  AuthenticatedVisaoGeralRoute: AuthenticatedVisaoGeralRoute,
-  AuthenticatedModulosSlugRoute: AuthenticatedModulosSlugRoute,
-  AuthenticatedProdutosIdRoute: AuthenticatedProdutosIdRoute,
-  AuthenticatedProdutosIndexRoute: AuthenticatedProdutosIndexRoute,
+  AuthenticatedShellRoute: AuthenticatedShellRouteWithChildren,
+  AuthenticatedHubRoute: AuthenticatedHubRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
