@@ -83,7 +83,7 @@ function AuthPage() {
     setNotice(null);
     if (mode === "entrar") {
       const { error: signInError } = await supabase.auth.signInWithPassword({ email: values.email, password: values.password });
-      if (signInError) return setError("E-mail ou senha inválidos, ou e-mail ainda não confirmado.");
+      if (signInError) return setError("E-mail ou senha inválidos.");
       return continueAfterPassword();
     }
     if (mode === "primeiro-acesso") {
