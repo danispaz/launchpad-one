@@ -20,8 +20,8 @@ function ModulePlaceholder() {
       <p className="mt-2 text-sm text-muted-foreground">
         {title ? "Em construção. Este módulo chega em uma das próximas fases." : "Este endereço não corresponde a nenhum módulo."}
       </p>
-      <Link to="/produtos" className="mt-6 inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">
-        Ir para Produtos
+      <Link to="/visao-geral" className="mt-6 inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+        Ir para a Visão geral
       </Link>
     </div>
   );

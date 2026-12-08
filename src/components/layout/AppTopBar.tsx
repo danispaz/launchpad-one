@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
-import { KeyRound, LogOut, Menu, Plus, Search } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { FlaskConical, KeyRound, LogOut, Menu, Plus, Search } from "lucide-react";
+import { productsQueryOptions } from "@/lib/products";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/useMe";
 import { hasAnyRole } from "@/lib/me";
@@ -22,6 +23,7 @@ export function AppTopBar({ onToggleMenu }: AppTopBarProps) {
   const queryClient = useQueryClient();
   const [term, setTerm] = useState("");
   const canCreate = hasAnyRole(me, "gestao_produto", "diretoria");
+  const hasDemo = (useQuery(productsQueryOptions).data ?? []).some((product) => product.is_demo);
   const initials = me.nome.trim().slice(0, 2).toUpperCase() || "??";
 
   function handleSearch(event: FormEvent) {
@@ -47,7 +49,7 @@ export function AppTopBar({ onToggleMenu }: AppTopBarProps) {
       >
         <Menu className="h-5 w-5" aria-hidden="true" />
       </button>
-      <Link to="/produtos" className="flex min-w-0 items-center gap-2.5">
+      <Link to="/visao-geral" className="flex min-w-0 items-center gap-2.5">
         <Logo />
         <span className="truncate text-sm font-semibold">Product Launch Hub</span>
         <span className="hidden text-topbar-muted lg:inline">|</span>
@@ -66,6 +68,12 @@ export function AppTopBar({ onToggleMenu }: AppTopBarProps) {
       </form>
 
       <div className="ml-auto flex items-center gap-2 md:ml-0">
+        {hasDemo && (
+          <span className="hidden h-6 items-center gap-1.5 whitespace-nowrap rounded-full bg-warning px-2.5 text-[11px] font-medium text-warning-foreground lg:inline-flex">
+            <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
+            Dados demonstrativos
+          </span>
+        )}
         {canCreate && (
           <Link
             to="/produtos"

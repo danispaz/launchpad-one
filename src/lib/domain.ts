@@ -28,12 +28,10 @@ export function classificationLabel(level: number): string {
 }
 
 export const CATEGORY_LABELS = {
-  tecnologia: "Tecnologia",
+  produto_digital: "Produto digital",
+  servico_profissional: "Serviço profissional",
   consultoria: "Consultoria",
-  contabilidade: "Contabilidade",
-  tributario: "Tributário",
-  juridico: "Jurídico",
-  financeiro: "Financeiro",
+  solucao_financeira: "Solução financeira",
 } as const;
 
 export const STAGE_LABELS = {
@@ -47,16 +45,16 @@ export const STAGE_LABELS = {
 } as const;
 
 export const HEALTH_LABELS = {
-  no_prazo: "No prazo",
+  saudavel: "Saudável",
   atencao: "Atenção",
   critico: "Crítico",
 } as const;
 
 export const PRIORITY_LABELS = {
-  baixa: "Baixa",
-  media: "Média",
-  alta: "Alta",
   critica: "Crítica",
+  alta: "Alta",
+  media: "Média",
+  baixa: "Baixa",
 } as const;
 
 export const MEMBER_ROLE_LABELS = {

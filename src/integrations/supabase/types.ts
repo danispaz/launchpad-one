@@ -225,6 +225,7 @@ export type Database = {
           owner_display: string | null
           owner_id: string | null
           priority: string
+          short_name: string | null
           sponsor_display: string | null
           sponsor_id: string | null
           summary: string
@@ -247,6 +248,7 @@ export type Database = {
           owner_display?: string | null
           owner_id?: string | null
           priority?: string
+          short_name?: string | null
           sponsor_display?: string | null
           sponsor_id?: string | null
           summary?: string
@@ -268,6 +270,7 @@ export type Database = {
           owner_display?: string | null
           owner_id?: string | null
           priority?: string
+          short_name?: string | null
           sponsor_display?: string | null
           sponsor_id?: string | null
           summary?: string

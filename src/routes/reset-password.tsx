@@ -49,7 +49,7 @@ function ResetPasswordPage() {
     setError(null);
     const { error: updateError } = await supabase.auth.updateUser({ password: values.password });
     if (updateError) return setError("Não foi possível redefinir a senha. Solicite um novo link.");
-    void navigate({ to: "/produtos", replace: true });
+    void navigate({ to: "/visao-geral", replace: true });
   }
 
   return (

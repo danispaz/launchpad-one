@@ -61,7 +61,7 @@ function AuthPage() {
       setMode("mfa");
       return;
     }
-    void navigate({ to: "/produtos", replace: true });
+    void navigate({ to: "/visao-geral", replace: true });
   }
 
   // A visitor who already has a session skips the form (or lands on the second step).
@@ -105,7 +105,7 @@ function AuthPage() {
     if (factorsError || !factor) return setError("Nenhum autenticador ativo nesta conta.");
     const { error: verifyError } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code: values.code });
     if (verifyError) return setError("Código inválido ou expirado.");
-    void navigate({ to: "/produtos", replace: true });
+    void navigate({ to: "/visao-geral", replace: true });
   }
 
   async function cancelMfa() {

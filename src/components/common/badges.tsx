@@ -16,7 +16,7 @@ export function ClassificationBadge({ level, className }: { level: number; class
 }
 
 const healthClass: Record<string, string> = {
-  no_prazo: "bg-success text-success-foreground",
+  saudavel: "bg-success text-success-foreground",
   atencao: "bg-warning text-warning-foreground",
   critico: "bg-critical text-critical-foreground",
 };

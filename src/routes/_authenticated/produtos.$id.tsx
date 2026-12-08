@@ -16,7 +16,7 @@ function Missing() {
       <h1 className="text-lg font-semibold">Produto não disponível</h1>
       <p className="mt-2 text-sm text-muted-foreground">O produto não existe ou está fora do seu nível de acesso.</p>
       <Link to="/produtos" className="mt-6 inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">
-        Voltar para Produtos
+        Voltar para o portfólio
       </Link>
     </div>
   );
@@ -62,7 +62,7 @@ function ProductPage() {
     <>
       <Link to="/produtos" className="mb-3 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground">
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-        Produtos
+        Portfólio de produtos
       </Link>
       <div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         <div className="min-w-0">

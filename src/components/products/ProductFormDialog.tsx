@@ -17,6 +17,7 @@ const keys = <T extends Record<string, string>>(map: T) => Object.keys(map) as [
 
 const schema = z.object({
   name: z.string().trim().min(1, "Informe o nome do produto").max(160, "Máximo de 160 caracteres"),
+  short_name: z.string().trim().max(40, "Máximo de 40 caracteres"),
   summary: z.string().trim().max(2000, "Máximo de 2000 caracteres"),
   category: z.enum(keys(CATEGORY_LABELS)),
   business_unit_id: z.string(),
@@ -38,17 +39,18 @@ export interface ProductFormDialogProps {
 function defaults(product: ProductWithUnit | undefined, clearance: number): FormValues {
   const parsed = schema.safeParse({
     name: product?.name ?? "",
+    short_name: product?.short_name ?? "",
     summary: product?.summary ?? "",
-    category: product?.category ?? "tecnologia",
+    category: product?.category ?? "produto_digital",
     business_unit_id: product?.business_unit_id ?? "",
     lifecycle_stage: product?.lifecycle_stage ?? "estruturacao",
-    health: product?.health ?? "no_prazo",
+    health: product?.health ?? "saudavel",
     priority: product?.priority ?? "media",
     launch_date: product?.launch_date ?? "",
     classification: String(product?.classification ?? Math.min(1, clearance)),
   });
   if (parsed.success) return parsed.data;
-  return { name: product?.name ?? "", summary: "", category: "tecnologia", business_unit_id: "", lifecycle_stage: "estruturacao", health: "no_prazo", priority: "media", launch_date: "", classification: "0" };
+  return { name: product?.name ?? "", short_name: "", summary: "", category: "produto_digital", business_unit_id: "", lifecycle_stage: "estruturacao", health: "saudavel", priority: "media", launch_date: "", classification: "0" };
 }
 
 export function ProductFormDialog({ open, onOpenChange, product }: ProductFormDialogProps) {
@@ -62,6 +64,7 @@ export function ProductFormDialog({ open, onOpenChange, product }: ProductFormDi
     mutationFn: async (values: FormValues) => {
       const payload = {
         name: values.name,
+        short_name: values.short_name || null,
         summary: values.summary,
         category: values.category,
         business_unit_id: values.business_unit_id || null,
@@ -94,8 +97,11 @@ export function ProductFormDialog({ open, onOpenChange, product }: ProductFormDi
           <DialogDescription>A classificação define quem pode ver este produto.</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit((values) => save.mutate(values))} className="grid grid-cols-1 gap-4 md:grid-cols-2" noValidate>
-          <Field label="Nome" htmlFor="p-name" error={e.name?.message} className="md:col-span-2">
+          <Field label="Nome do produto" htmlFor="p-name" error={e.name?.message}>
             <Input id="p-name" {...register("name")} />
+          </Field>
+          <Field label="Nome curto" htmlFor="p-short" error={e.short_name?.message}>
+            <Input id="p-short" {...register("short_name")} />
           </Field>
           <Field label="Resumo" htmlFor="p-summary" error={e.summary?.message} className="md:col-span-2">
             <Textarea id="p-summary" rows={3} {...register("summary")} />
