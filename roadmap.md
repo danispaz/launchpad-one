@@ -24,3 +24,4 @@ Owner's later instruction: do not redesign the screen; recommendations feed the 
 - [ ] Editable score weights and rule switches on a settings screen
 - [ ] Journey view, gaps/overlaps view and intelligence history as separate views: in the brief, but held back by the owner's "do not redesign"; ask before adding
 - [ ] `tests/access-rules.sql` full run (only the new-table checks were run on 09/12/2026; the older checks depend on the seven removed demo products still existing as soft-deleted rows)
+- [ ] Changes made by another editor while Conexões stays open only show as "na fila" (the screen holds an older copy of the products); they are analysed after a reload

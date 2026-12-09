@@ -61,9 +61,13 @@ function HubPage() {
 
   useLayoutEffect(() => {
     const listeners = new Set<(statusJson: string) => void>();
+    let saveFailed = false;
     const saver = createHubSaver({
       userId: latestMe.current.userId,
-      onStatus: (status) => listeners.forEach((listener) => listener(JSON.stringify(status))),
+      onStatus: (status) => {
+        saveFailed = status.kind === "error";
+        listeners.forEach((listener) => listener(JSON.stringify(status)));
+      },
     });
 
     window.__plhBridge = {
@@ -100,6 +104,12 @@ function HubPage() {
           }
           if (request["op"] === "decide") {
             const input = request as unknown as Pick<DecisionRequest, "id" | "status" | "reason" | "note" | "converted">;
+            if (input.converted) {
+              // The opportunity, connection or activity is saved first; the recommendation changes only once it is in the database.
+              saveFailed = false;
+              await saver.flush();
+              if (saveFailed) return JSON.stringify({ ok: false, message: "Não foi possível salvar. A recomendação não foi alterada." });
+            }
             return JSON.stringify(await decideRecommendation({ ...input, userId: who.userId, userName: who.nome }));
           }
           return JSON.stringify({ ok: false, message: "Operação desconhecida." });

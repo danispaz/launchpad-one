@@ -144,6 +144,8 @@ sub1("save:d=>{d.from=d.from||null;d.to=d.to||null;if(o.id)Object.assign(o,d);",
      """save:d=>{d.from=d.from||null;d.to=d.to||null;
     const est=icalc('estimate',{clients:d.finClients,adoptionPct:d.finAdoption,annualPerClient:d.finAnnual});
     if(est!=null&&(d.potential==null||d.potential===o.finEstimate)){if(!d.finSource){toast('Informe a fonte e as premissas da estimativa','triangle-alert');return false}d.potential=est;d.finEstimate=est;d.finBy=S.settings.user;d.finAt=today()}
+    else if(o.finEstimate!=null&&d.potential===o.finEstimate){d.potential=null;d.finEstimate=null;d.finBy='';d.finAt='';toast('Premissa removida: o potencial voltou para "a estimar"','circle-dashed')}
+    else if(o.finEstimate!=null){d.finEstimate=null;d.finBy='';d.finAt=''}
     if(o.id)Object.assign(o,d);""")
 sub1("A.delLink=el=>confirmDlg('Excluir esta conexão?',()=>{S.links=S.links.filter(x=>x.id!==el.dataset.id);",
      "A.delLink=el=>confirmDlg('Excluir esta conexão?',()=>{S.links=S.links.filter(x=>x.id!==el.dataset.id);S.opps.forEach(o=>{if(o.linkIds)o.linkIds=o.linkIds.filter(id=>id!==el.dataset.id)});")

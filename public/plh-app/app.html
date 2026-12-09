@@ -1358,7 +1358,7 @@ function intelLine(){
   if(!INTEL.loaded)return ' Carregando sugestões automáticas…';
   if(INTEL.error)return ` <span style="color:var(--er)">${esc(INTEL.error)}</span>`;
   const last=INTEL.runs[0];const q=INTEL.queue.filter(x=>prod(x.product_id)).length;
-  return ` Análise automática por regras: ${INTEL.busy?'em análise…':last?`${RUNST[last.status]||last.status} em ${idt(last.created_at)}`:'ainda não executada'} · ${recRows().length} sugestão(ões) na matriz${q?` · ${q} produto(s) na fila`:''}.`;
+  return ` Análise automática por regras: ${INTEL.busy?'em análise…':last?`${RUNST[last.status]||last.status} em ${idt(last.created_at)}`:'ainda não executada'} · ${recRows().length} sugestão(ões) na matriz${q?` · ${q} produto(s) na fila: recarregue a página para reanalisar com os dados mais recentes`:''}.`;
 }
 async function intelLoad(){
   if(INTEL.loading)return;INTEL.loading=true;
@@ -1388,7 +1388,7 @@ A.intelRunBtn=()=>{if(!S.products.some(p=>PERM.editable[p.id])){toast('Seu acess
 async function recDecide(id,status,reason,note,converted){
   let r;try{r=await intelCall({op:'decide',id,status,reason:reason||'',note:note||'',converted:converted||null})}catch(e){r={ok:false}}
   if(!r.ok){toast(r.message||'Não foi possível gravar a decisão.','triangle-alert');return false}
-  INTEL.loaded=false;await intelLoad();return true;
+  INTEL.loaded=false;INTEL.auto=false;await intelLoad();return true;
 }
 A.recView=el=>{const r=recOf(el.dataset.id);if(!r)return;const p=r.payload;const can=!!PERM.editable[r.product_id];
   const crit=(p.criteria||[]);const ev=(p.evidence||[]);const miss=(p.missing||[]);
@@ -1417,20 +1417,20 @@ A.recStatus=el=>{const id=el.dataset.id,st=el.dataset.k;
 A.recDiscard=el=>{const id=el.dataset.id;modal({title:'Descartar recomendação',body:fields([{k:'reason',label:'Motivo do descarte',type:'select',opts:REC_REASONS,span:1},{k:'note',label:'Observação',type:'textarea',span:1}],{})+'<p class="note">Uma recomendação descartada só volta a aparecer se as informações dos produtos mudarem.</p>',saveLabel:'Descartar',danger:true,
   save:d=>{recDecide(id,'descartada',d.reason,d.note).then(ok=>ok&&toast('Recomendação descartada'))}})};
 A.recConvert=el=>{const r=recOf(el.dataset.id);if(!r)return;closeModal();const oppId=uid();
-  recDecide(r.id,'convertida','','',{oppId}).then(ok=>{if(!ok)return;
-    const lk=r.payload.existingLinkId&&S.links.some(l=>l.id===r.payload.existingLinkId)?[r.payload.existingLinkId]:(r.payload.converted&&r.payload.converted.linkId?[r.payload.converted.linkId]:[]);
-    S.opps.push({id:oppId,opp:r.title,from:r.product_id,to:r.related_product_id||null,kind:r.oppKind,status:'Hipótese',why:r.payload.summary,trigger:r.payload.trigger||'',potential:null,owner:S.settings.user,origin:'Automática',recId:r.id,score:r.score,confidence:r.confidence,linkIds:lk});
-    commit(`Oportunidade "${r.title}" registrada a partir de sugestão automática (hipótese).`,r.product_id,'Oportunidade');toast('Oportunidade criada como hipótese')})};
+  const lk=r.payload.existingLinkId&&S.links.some(l=>l.id===r.payload.existingLinkId)?[r.payload.existingLinkId]:(r.payload.converted&&r.payload.converted.linkId?[r.payload.converted.linkId]:[]);
+  S.opps.push({id:oppId,opp:r.title,from:r.product_id,to:r.related_product_id||null,kind:r.oppKind,status:'Hipótese',why:r.payload.summary,trigger:r.payload.trigger||'',potential:null,owner:S.settings.user,origin:'Automática',recId:r.id,score:r.score,confidence:r.confidence,linkIds:lk});
+  commit(`Oportunidade "${r.title}" registrada a partir de sugestão automática (hipótese).`,r.product_id,'Oportunidade');
+  recDecide(r.id,'convertida','','',{oppId}).then(ok=>ok&&toast('Oportunidade criada como hipótese'))};
 A.recLink=el=>{const r=recOf(el.dataset.id);if(!r||!r.linkType||!r.related_product_id)return;closeModal();
   const bi=r.payload.direction==='bidirecional';const ex=S.links.find(l=>l.type===r.linkType&&((l.from===r.product_id&&l.to===r.related_product_id)||(bi&&l.from===r.related_product_id&&l.to===r.product_id)));
   if(ex){recDecide(r.id,'aprovada_investigacao','','Vinculada à conexão já registrada.',{linkId:ex.id}).then(ok=>ok&&toast('Já existe conexão desse tipo; a recomendação foi vinculada a ela','link'));return}
-  const linkId=uid();recDecide(r.id,'aprovada_investigacao','','Conexão registrada no mapa.',{linkId}).then(ok=>{if(!ok)return;
-    S.links.push({id:linkId,from:r.product_id,to:r.related_product_id,type:r.linkType,note:'Sugerida pela análise automática: '+r.title,recId:r.id});
-    commit(`Conexão ${pname(r.product_id)} → ${pname(r.related_product_id)} (${r.linkType}) registrada a partir de sugestão automática.`,r.product_id,'Conexão');toast('Conexão registrada')})};
+  const linkId=uid();S.links.push({id:linkId,from:r.product_id,to:r.related_product_id,type:r.linkType,note:'Sugerida pela análise automática: '+r.title,recId:r.id});
+  commit(`Conexão ${pname(r.product_id)} → ${pname(r.related_product_id)} (${r.linkType}) registrada a partir de sugestão automática.`,r.product_id,'Conexão');
+  recDecide(r.id,'aprovada_investigacao','','Conexão registrada no mapa.',{linkId}).then(ok=>ok&&toast('Conexão registrada'))};
 A.recAct=el=>{const r=recOf(el.dataset.id);if(!r)return;closeModal();const actId=uid();
-  recDecide(r.id,r.status==='nova'?'em_avaliacao':r.status,'','Atividade de validação criada.',{actId}).then(ok=>{if(!ok)return;
-    S.acts.push({id:actId,created:today(),pid:r.product_id,name:'Validar sugestão: '+r.title,desc:(r.payload.nextAction||'')+'\n\n'+(r.payload.summary||''),front:'Produto',owner:S.settings.user,status:'Não iniciado',priority:'Média',start:'',due:'',subtasks:[],comments:[],evidence:''});
-    commit(`Atividade criada: Validar sugestão: ${r.title}.`,r.product_id,'Atividade');toast('Atividade de validação criada')})};
+  S.acts.push({id:actId,created:today(),pid:r.product_id,name:'Validar sugestão: '+r.title,desc:(r.payload.nextAction||'')+'\n\n'+(r.payload.summary||''),front:'Produto',owner:S.settings.user,status:'Não iniciado',priority:'Média',start:'',due:'',subtasks:[],comments:[],evidence:''});
+  commit(`Atividade criada: Validar sugestão: ${r.title}.`,r.product_id,'Atividade');
+  recDecide(r.id,r.status==='nova'?'em_avaliacao':r.status,'','Atividade de validação criada.',{actId}).then(ok=>ok&&toast('Atividade de validação criada'))};
 A.intelReady=()=>{const pf=profiles();
   modal({title:'Informações para a análise do portfólio',wide:true,body:`<p class="sm mu" style="margin-top:0">Mostra se há informações suficientes para analisar cada produto. Não mede a maturidade nem a qualidade comercial do produto. Campos ausentes reduzem a confiança das sugestões e nunca são preenchidos pela análise.</p>
   ${table([{h:'Produto',r:x=>`<span class="name">${esc(x.short)}</span>`},{h:'Completude',cls:'r',r:x=>`<b>${x.readiness.percent}%</b>`},{h:'Informações ausentes',r:x=>x.readiness.items.filter(i=>!i.ok).map(i=>`<button type="button" class="btn ghost sm" data-a="intelGo" data-k="${i.page}" data-id="${x.id}">${esc(i.label)}</button>`).join('')||'<span class="su">Nenhuma</span>'},{h:'Atenção',r:x=>`<span class="sm mu">${[...x.readiness.conflicts.map(esc),...(x.readiness.stale.length?['Sem revisão há mais de 180 dias: '+x.readiness.stale.map(esc).join(', ')]:[])].join('<br>')||'—'}</span>`},{h:'',w:'40px',r:x=>PERM.editable[x.id]&&x.readiness.percent<100?`<button type="button" class="ib sm" data-a="readyAct" data-id="${x.id}" title="Criar atividade para completar">${ic('list-plus','sm')}</button>`:''}],pf)}`})};
@@ -1438,6 +1438,9 @@ A.readyAct=el=>{const x=profiles().find(q=>q.id===el.dataset.id);if(!x)return;co
   S.acts.push({id:uid(),created:today(),pid:x.id,name:'Completar informações para a análise do portfólio',desc:'Preencher: '+miss.join('; ')+'.',front:'Produto',owner:S.settings.user,status:'Não iniciado',priority:'Média',start:'',due:'',subtasks:miss.map(t=>({t,done:false})),comments:[],evidence:''});
   closeModal();commit('Atividade criada: Completar informações para a análise do portfólio.',x.id,'Atividade');toast('Atividade criada')};
 window.addEventListener('hashchange',()=>{INTEL.loaded=false;INTEL.auto=false});
+setInterval(async()=>{if(!S||S.ui.page!=='connections'||!INTEL.loaded||INTEL.busy||INTEL.loading||HALT||$('#modal-root .ovl'))return;
+  try{const r=await intelCall({op:'overview'});if(r.error)return;const before=INTEL.queue.length+'|'+INTEL.recs.length;INTEL.recs=r.recs;INTEL.queue=r.queue;INTEL.runs=r.runs;
+    if(before!==r.queue.length+'|'+r.recs.length&&S.ui.page==='connections'&&!$('#modal-root .ovl'))render()}catch(e){}},60000);
 function drawNet(el,c,W,H){
   const nodes=S.products;const n=nodes.length;const cx=W/2,cy=H/2,R=Math.min(W*.38,H*.38);
   const pos={};nodes.forEach((p,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;pos[p.id]=[cx+R*Math.cos(a),cy+R*Math.sin(a)]});
@@ -1467,6 +1470,8 @@ A.editOpp=el=>{const o=S.opps.find(x=>x.id===el.dataset.id)||{from:cur().id,stat
   save:d=>{d.from=d.from||null;d.to=d.to||null;
     const est=icalc('estimate',{clients:d.finClients,adoptionPct:d.finAdoption,annualPerClient:d.finAnnual});
     if(est!=null&&(d.potential==null||d.potential===o.finEstimate)){if(!d.finSource){toast('Informe a fonte e as premissas da estimativa','triangle-alert');return false}d.potential=est;d.finEstimate=est;d.finBy=S.settings.user;d.finAt=today()}
+    else if(o.finEstimate!=null&&d.potential===o.finEstimate){d.potential=null;d.finEstimate=null;d.finBy='';d.finAt='';toast('Premissa removida: o potencial voltou para "a estimar"','circle-dashed')}
+    else if(o.finEstimate!=null){d.finEstimate=null;d.finBy='';d.finAt=''}
     if(o.id)Object.assign(o,d);else S.opps.push(Object.assign({id:uid()},d));commit(`Oportunidade "${d.opp}" ${o.id?'atualizada':'registrada'}.`,d.from,'Oportunidade')}})};
 A.delOpp=el=>confirmDlg('Excluir esta oportunidade?',()=>{S.opps=S.opps.filter(x=>x.id!==el.dataset.id);commit('Oportunidade excluída.',null,'Oportunidade')});
 A.editLink=el=>{const l=S.links.find(x=>x.id===el.dataset.id)||{from:cur().id,type:'Complementar'};
