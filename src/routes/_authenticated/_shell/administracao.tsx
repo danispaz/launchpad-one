@@ -5,12 +5,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/common/PageHeader";
 import { UsersPanel } from "@/components/admin/UsersPanel";
 import { InvitesPanel } from "@/components/admin/InvitesPanel";
+import { AiPolicyPanel } from "@/components/admin/AiPolicyPanel";
 
 export const Route = createFileRoute("/_authenticated/_shell/administracao")({
   head: () => ({
     meta: [
       { title: "Administração — Product Launch Hub" },
-      { name: "description", content: "Usuários, papéis, níveis de acesso e convites." },
+      { name: "description", content: "Usuários, papéis, níveis de acesso, convites e política de uso de inteligência artificial." },
     ],
   }),
   component: AdminPage,
@@ -35,12 +36,16 @@ function AdminPage() {
         <TabsList>
           <TabsTrigger value="usuarios">Usuários</TabsTrigger>
           <TabsTrigger value="convites">Convites</TabsTrigger>
+          <TabsTrigger value="ia">Inteligência artificial</TabsTrigger>
         </TabsList>
         <TabsContent value="usuarios" className="rounded-lg border bg-card">
           <UsersPanel />
         </TabsContent>
         <TabsContent value="convites" className="rounded-lg border bg-card">
           <InvitesPanel />
+        </TabsContent>
+        <TabsContent value="ia" className="rounded-lg border bg-card">
+          <AiPolicyPanel />
         </TabsContent>
       </Tabs>
     </>

@@ -59,6 +59,92 @@ export type Database = {
           },
         ]
       }
+      ai_processing_log: {
+        Row: {
+          actor_id: string | null
+          chars_sent: number
+          classification: number
+          cost_usd: number | null
+          created_at: string
+          detail: string | null
+          fields: NonNullable<Json>
+          id: string
+          model: string | null
+          product_id: string | null
+          provider: string
+          purpose: string
+          related_product_id: string | null
+          removed_items: number
+          status: string
+          tokens_in: number | null
+          tokens_out: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          chars_sent?: number
+          classification: number
+          cost_usd?: number | null
+          created_at?: string
+          detail?: string | null
+          fields?: NonNullable<Json>
+          id?: string
+          model?: string | null
+          product_id?: string | null
+          provider: string
+          purpose: string
+          related_product_id?: string | null
+          removed_items?: number
+          status: string
+          tokens_in?: number | null
+          tokens_out?: number | null
+          updated_at?: string
+        }
+        Update: {
+          actor_id?: string | null
+          chars_sent?: number
+          classification?: number
+          cost_usd?: number | null
+          created_at?: string
+          detail?: string | null
+          fields?: NonNullable<Json>
+          id?: string
+          model?: string | null
+          product_id?: string | null
+          provider?: string
+          purpose?: string
+          related_product_id?: string | null
+          removed_items?: number
+          status?: string
+          tokens_in?: number | null
+          tokens_out?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_processing_log_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_processing_log_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_processing_log_related_product_id_fkey"
+            columns: ["related_product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       app_settings: {
         Row: {
           key: string

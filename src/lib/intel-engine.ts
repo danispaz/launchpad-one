@@ -125,7 +125,7 @@ const SHEET_PAGES: Record<string, [page: string, module: string]> = {
   gtm: ["gtm", "Go-to-Market"],
   discovery: ["discovery", "Discovery e mercado"],
 };
-const FIELD_LABELS: Record<string, string> = {
+export const FIELD_LABELS: Record<string, string> = {
   "estrategia.publico": "Público-alvo", "estrategia.icp": "ICP — perfil de cliente ideal", "estrategia.personas": "Personas",
   "estrategia.jtbd": "Jobs to be Done", "estrategia.dores": "Dores e necessidades", "estrategia.problema": "Problema identificado",
   "estrategia.proposta": "Proposta de valor", "estrategia.bfunc": "Benefícios funcionais", "estrategia.bfin": "Benefícios financeiros",
