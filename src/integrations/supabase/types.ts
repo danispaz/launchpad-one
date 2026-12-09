@@ -184,6 +184,217 @@ export type Database = {
         }
         Relationships: []
       }
+      intelligence_queue: {
+        Row: {
+          attempts: number
+          created_at: string
+          last_error: string | null
+          product_id: string
+          queued_at: string
+          reason: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          created_at?: string
+          last_error?: string | null
+          product_id: string
+          queued_at?: string
+          reason: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          last_error?: string | null
+          product_id?: string
+          queued_at?: string
+          reason?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "intelligence_queue_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: true
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      intelligence_recommendations: {
+        Row: {
+          confidence: number
+          coverage: number
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          decision_reason: string | null
+          dedupe_key: string
+          engine_version: string
+          fingerprint: string
+          history: NonNullable<Json>
+          id: string
+          kind: string
+          payload: NonNullable<Json>
+          product_id: string
+          related_product_id: string | null
+          rules_version: number
+          run_id: string | null
+          score: number | null
+          source: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          confidence: number
+          coverage: number
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          decision_reason?: string | null
+          dedupe_key: string
+          engine_version: string
+          fingerprint: string
+          history?: NonNullable<Json>
+          id?: string
+          kind: string
+          payload?: NonNullable<Json>
+          product_id: string
+          related_product_id?: string | null
+          rules_version?: number
+          run_id?: string | null
+          score?: number | null
+          source?: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          confidence?: number
+          coverage?: number
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          decision_reason?: string | null
+          dedupe_key?: string
+          engine_version?: string
+          fingerprint?: string
+          history?: NonNullable<Json>
+          id?: string
+          kind?: string
+          payload?: NonNullable<Json>
+          product_id?: string
+          related_product_id?: string | null
+          rules_version?: number
+          run_id?: string | null
+          score?: number | null
+          source?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "intelligence_recommendations_decided_by_fkey"
+            columns: ["decided_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "intelligence_recommendations_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "intelligence_recommendations_related_product_id_fkey"
+            columns: ["related_product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "intelligence_recommendations_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "intelligence_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      intelligence_runs: {
+        Row: {
+          created_at: string
+          engine_version: string
+          error: string | null
+          finished_at: string | null
+          id: string
+          product_id: string | null
+          rules_version: number
+          scope: string
+          started_by: string
+          status: string
+          summary: NonNullable<Json>
+          trigger_kind: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          engine_version: string
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          product_id?: string | null
+          rules_version?: number
+          scope: string
+          started_by?: string
+          status?: string
+          summary?: NonNullable<Json>
+          trigger_kind?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          engine_version?: string
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          product_id?: string | null
+          rules_version?: number
+          scope?: string
+          started_by?: string
+          status?: string
+          summary?: NonNullable<Json>
+          trigger_kind?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "intelligence_runs_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "intelligence_runs_started_by_fkey"
+            columns: ["started_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_data: {
         Row: {
           created_at: string
@@ -478,6 +689,10 @@ export type Database = {
       can_edit_product: { Args: { _product_id: string }; Returns: boolean }
       can_manage_members: { Args: { _product_id: string }; Returns: boolean }
       current_clearance: { Args: Record<PropertyKey, never>; Returns: number }
+      enqueue_intelligence: {
+        Args: { _product_id: string; _reason: string }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

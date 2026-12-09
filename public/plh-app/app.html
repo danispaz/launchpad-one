@@ -355,6 +355,7 @@ table.t{width:100%;border-collapse:separate;border-spacing:0}
 .net .node{cursor:pointer}
 .net .node circle{stroke:#fff;stroke-width:2}
 .net .edge{fill:none;stroke-width:1.6;opacity:.55}
+.net .edge.sug{stroke-dasharray:5 4}
 .net.focus .edge{opacity:.08}.net.focus .edge.hl{opacity:.9;stroke-width:2.2}
 .net.focus .node{opacity:.3}.net.focus .node.hl{opacity:1}
 
@@ -630,7 +631,7 @@ async function load(){
   migrate();
   {const {ui,...rest}=S;bridge().baseline(JSON.stringify(rest))}
 }
-function blankBody(){return {color:'#52525b',bu:'',type:'servico',revenue:'Recorrente',entry:false,audience:[],sheets:{},fronts:mkFronts(),readiness:buildReady({},0,9).map(dm=>(dm.items.forEach(i=>i.status='Pendente'),dm)),gonogo:{decision:'Aguardando decisão',notes:'',by:'',date:'',history:[]},pricing:{inputs:{preco:0,precoMin:0,precoMerc:0,desconto:0,comissao:0,impostos:14.25,custoEntrega:0,horas:0,custoHora:0,fixos:0,iniciais:0,novos:0,churn:0,margemAlvo:30,valorPerc:0,economia:0},status:{},scen:'base'},kpis:[],market:{unit:'R$/ano'},competitors:[],swot:{S:[],W:[],O:[],T:[]},insights:[],plans:[],report:{summary:'',evolution:'',support:'',forecast:''}}}
+function blankBody(){return {color:'#52525b',bu:'',type:'servico',revenue:'',entry:false,audience:[],sheets:{},fronts:mkFronts(),readiness:buildReady({},0,9).map(dm=>(dm.items.forEach(i=>i.status='Pendente'),dm)),gonogo:{decision:'Aguardando decisão',notes:'',by:'',date:'',history:[]},pricing:{inputs:{preco:0,precoMin:0,precoMerc:0,desconto:0,comissao:0,impostos:14.25,custoEntrega:0,horas:0,custoHora:0,fixos:0,iniciais:0,novos:0,churn:0,margemAlvo:30,valorPerc:0,economia:0},status:{},scen:'base'},kpis:[],market:{unit:'R$/ano'},competitors:[],swot:{S:[],W:[],O:[],T:[]},insights:[],plans:[],report:{summary:'',evolution:'',support:'',forecast:''}}}
 function migrate(){S.products.forEach(p=>{const b=blankBody();Object.keys(b).forEach(k=>{if(p[k]==null)p[k]=b[k]})});S.ui=Object.assign({page:'overview',pid:S.products[0]?.id,f:{},sort:{},tab:{},open:{},collapsed:false},S.ui||{});['f','sort','tab','open'].forEach(k=>S.ui[k]=S.ui[k]||{});}
 let saveT;
 function save(){try{localStorage.setItem(UIKEY,JSON.stringify(S.ui))}catch(e){}const b=bridge();if(!b||HALT)return;const {ui,...rest}=S;b.save(JSON.stringify(rest))}
@@ -1309,7 +1310,8 @@ A.scen=el=>{const p=cur();p.pricing.scen=el.dataset.k;saveSoon();$('#pr-out').in
 PAGEFN.connections=p=>{
   const f=F('connections');const focus=f.focus===undefined?p.id:f.focus;const types=f.types||LINKTYPES.map(t=>t[0]);
   CH['net']={kind:'net',h:420,focus,types};
-  const of=S.opps.filter(o=>(!f.kind||o.kind===f.kind)&&(!f.ost||o.status===f.ost)&&(f.oscope!=='prod'||o.from===p.id||o.to===p.id));
+  if(!INTEL.loaded&&!INTEL.loading)intelLoad();
+  const of=[...S.opps,...recRows()].filter(o=>(!f.kind||o.kind===f.kind)&&(!f.ost||o.status===f.ost)&&(f.oscope!=='prod'||o.from===p.id||o.to===p.id));
   const rev=S.products.filter(x=>x.revenue==='Recorrente');const entry=S.products.filter(x=>x.entry);
   const aud={};S.products.forEach(x=>(x.audience||[]).forEach(a=>(aud[a]=aud[a]||[]).push(x)));
   const derived=[
@@ -1318,19 +1320,124 @@ PAGEFN.connections=p=>{
     ...Object.entries(aud).filter(([,l])=>l.length>1).map(([a,l])=>[`Mesmo público: ${a}`,'users',l.map(x=>x.short||x.name)]),
     ['Sobreposições','copy',S.links.filter(l=>l.type==='Sobreposição').map(l=>`${prod(l.from)?.short} ↔ ${prod(l.to)?.short}`)],
     ['Lacunas no portfólio','circle-dashed',S.opps.filter(o=>o.kind==='Lacuna no portfólio').map(o=>o.opp)],
-    ['Gatilhos comerciais','zap',S.opps.filter(o=>o.trigger).map(o=>`${o.trigger} → ${o.opp}`)]
+    ['Gatilhos comerciais','zap',S.opps.filter(o=>o.trigger).map(o=>`${o.trigger} → ${o.opp}`)],
+    ['Informações insuficientes para a análise','circle-help',profiles().filter(x=>x.readiness.percent<40).map(x=>`${x.short} (${x.readiness.percent}%)`),'intelReady']
   ];
-  const potential=of.reduce((s,o)=>s+(+o.potential||0),0);
-  return `<div class="ph-row"><div><h1>Conexões entre produtos e oportunidades</h1><div class="sub">Relações entre produtos, serviços e unidades de negócio de uma empresa Full Service.</div></div><span class="sp"></span><button class="btn" data-a="editLink">${ic('link')}Nova conexão</button><button class="btn pri" data-a="editOpp">${ic('plus')}Oportunidade</button></div>
+  const pot=icalc('potential',of.filter(o=>!o.rec))||{identified:0,validating:0,validated:0,projected:0,realized:0,noEstimate:0,discarded:0};const potential=pot.identified+pot.validating+pot.validated;
+  return `<div class="ph-row"><div><h1>Conexões entre produtos e oportunidades</h1><div class="sub">Relações entre produtos, serviços e unidades de negócio de uma empresa Full Service.${intelLine()}</div></div><span class="sp"></span><button class="btn" data-a="intelRunBtn" ${INTEL.busy?'disabled':''} title="Reavaliar todos os produtos que você pode ver com o motor de regras interno">${ic('scan-search')}${INTEL.busy?'Analisando…':'Analisar portfólio'}</button><button class="btn" data-a="editLink">${ic('link')}Nova conexão</button><button class="btn pri" data-a="editOpp">${ic('plus')}Oportunidade</button></div>
   <div class="g-side sec"><div><div class="sec-h"><h2>Mapa de relacionamento</h2><span class="sp"></span><div class="seg"><button class="${focus?'on':''}" data-a="netFocus" data-k="${p.id}">Destacar ${esc(p.short||'produto ativo')}</button><button class="${!focus?'on':''}" data-a="netFocus" data-k="">Portfólio inteiro</button></div></div>
     <div class="box" style="padding:6px">${chartBox('net',420,CH['net'])}</div>
-    <div class="legend" style="margin-top:8px">${LINKTYPES.map(([t,c])=>`<label class="chk"><input type="checkbox" data-c="netType" value="${t}" ${types.includes(t)?'checked':''}><i class="dotc" style="background:${c}"></i>${t}</label>`).join('')}</div></div>
-    <div>${secH('Leituras do portfólio')}<div class="list">${derived.map(([t,i,l])=>`<div class="li"><span class="su">${ic(i)}</span><div class="m"><div class="t">${esc(t)}</div><div class="s">${l.length?l.map(esc).join(' · '):'—'}</div></div></div>`).join('')}</div></div></div>
-  <div class="sec">${secH('Matriz de oportunidades',`<span class="hint">Potencial somado: <b>${brl(potential)}</b>/ano</span>`)}
+    <div class="legend" style="margin-top:8px">${LINKTYPES.map(([t,c])=>`<label class="chk"><input type="checkbox" data-c="netType" value="${t}" ${types.includes(t)?'checked':''}><i class="dotc" style="background:${c}"></i>${t}</label>`).join('')}<span><svg width="26" height="6"><line x1="0" y1="3" x2="26" y2="3" stroke="#8a8b91" stroke-width="1.6" stroke-dasharray="5 4"/></svg>Sugerida pela análise (ainda não confirmada)</span></div></div>
+    <div>${secH('Leituras do portfólio')}<div class="list">${derived.map(([t,i,l,a])=>`<div class="li ${a?'click':''}" ${a?`data-a="${a}"`:''}><span class="su">${ic(i)}</span><div class="m"><div class="t">${esc(t)}</div><div class="s">${l.length?l.map(esc).join(' · '):'—'}</div></div></div>`).join('')}</div></div></div>
+  <div class="sec">${secH('Matriz de oportunidades',`<span class="hint">Potencial ativo: <b>${brl(potential)}</b>/ano</span>`)}
+  <div class="note" style="margin:-2px 0 8px">Em hipótese ${brl(pot.identified)} · em validação ${brl(pot.validating)} · validado ${brl(pot.validated)} · receita projetada ${brl(pot.projected)} · receita realizada ${brl(pot.realized)} · ${pot.noEstimate} sem estimativa${pot.discarded?` · ${pot.discarded} descartada(s) fora da soma`:''}. Sugestões automáticas não entram nos valores.</div>
   <div class="fbar np"><div class="seg"><button class="${f.oscope!=='prod'?'on':''}" data-a="oppScope" data-k="">Todas</button><button class="${f.oscope==='prod'?'on':''}" data-a="oppScope" data-k="prod">Do produto ativo</button></div>${selF('connections','kind',OPPKINDS,'Tipo')}${selF('connections','ost',OSTAT,'Validação')}</div>
-  ${table([{h:'Produto de origem',r:o=>o.from?`<span class="nowrap">${esc(prod(o.from)?.short||pname(o.from))}</span>`:'<span class="su">Portfólio</span>'},{h:'Tipo',r:o=>`<span class="pill">${esc(o.kind)}</span>`},{h:'Oportunidade identificada',r:o=>`<div style="min-width:240px"><span class="name">${esc(o.opp)}</span>${o.trigger?`<small class="xs mu" style="display:block">Gatilho: ${esc(o.trigger)}</small>`:''}</div>`},{h:'Produto complementar',r:o=>o.to?`<span class="nowrap">${esc(prod(o.to)?.short||pname(o.to))}</span>`:'<span class="su">—</span>'},{h:'Justificativa',r:o=>`<div class="sm mu clamp2" style="min-width:200px">${esc(o.why)}</div>`},{h:'Potencial (R$/ano)',cls:'r',r:o=>o.potential?`<span class="num">${brl(o.potential)}</span>`:'<span class="su">a estimar</span>'},{h:'Responsável',r:o=>person(o.owner)},{h:'Validação',r:o=>pill(o.status)},{h:'',w:'70px',r:o=>`<div class="act"><button class="ib sm" data-a="editOpp" data-id="${o.id}">${ic('pencil','sm')}</button><button class="ib sm" data-a="delOpp" data-id="${o.id}">${ic('trash-2','sm')}</button></div>`}],of,{empty:'Nenhuma oportunidade com esses filtros.'})}</div>
-  <div class="sec">${secH('Conexões registradas','',`${S.links.length}`)}${table([{h:'De',r:l=>esc(pname(l.from))},{h:'Tipo',r:l=>`<span style="display:inline-flex;align-items:center;gap:6px"><i class="dotc" style="background:${(LINKTYPES.find(t=>t[0]===l.type)||[])[1]}"></i>${esc(l.type)}</span>`},{h:'Para',r:l=>esc(pname(l.to))},{h:'Observação',r:l=>`<span class="sm mu">${esc(l.note)}</span>`},{h:'',w:'70px',r:l=>`<div class="act"><button class="ib sm" data-a="editLink" data-id="${l.id}">${ic('pencil','sm')}</button><button class="ib sm" data-a="delLink" data-id="${l.id}">${ic('trash-2','sm')}</button></div>`}],S.links)}</div>`;
+  ${table([{h:'Produto de origem',r:o=>o.from?`<span class="nowrap">${esc(prod(o.from)?.short||pname(o.from))}</span>`:'<span class="su">Portfólio</span>'},{h:'Tipo',r:o=>`<span class="pill">${esc(o.kind)}</span>`},{h:'Oportunidade identificada',r:o=>`<div style="min-width:240px"><span class="name">${esc(o.opp)}</span>${o.rec?`<small class="xs mu" style="display:block">Sugestão automática · ${o.r.score==null?'sem pontuação':'score '+o.r.score+'/100 com '+o.r.coverage+'% dos critérios avaliados'} · confiança ${confLabel(o.r.confidence)} · ${esc(o.r.statusLabel)}</small>`:o.trigger?`<small class="xs mu" style="display:block">Gatilho: ${esc(o.trigger)}</small>`:''}${!o.rec&&(o.linkIds||[]).some(id=>S.links.some(l=>l.id===id))?`<small class="xs mu" style="display:block">Conexões: ${o.linkIds.map(id=>S.links.find(l=>l.id===id)).filter(Boolean).map(l=>esc(linkLabel(l))).join(' · ')}</small>`:''}</div>`},{h:'Produto complementar',r:o=>o.to?`<span class="nowrap">${esc(prod(o.to)?.short||pname(o.to))}</span>`:'<span class="su">—</span>'},{h:'Justificativa',r:o=>`<div class="sm mu clamp2" style="min-width:200px">${esc(o.why)}</div>`},{h:'Potencial (R$/ano)',cls:'r',r:o=>o.potential?`<span class="num">${brl(o.potential)}</span>`:'<span class="su">a estimar</span>'},{h:'Responsável',r:o=>person(o.owner)},{h:'Validação',r:o=>pill(o.status)},{h:'',w:'70px',r:o=>o.rec?`<div class="act" style="opacity:1"><button class="ib sm" data-a="recView" data-id="${o.id}" title="Por que estou vendo esta recomendação?">${ic('info','sm')}</button>${PERM.editable[o.from]?`<button class="ib sm" data-a="recDiscard" data-id="${o.id}" title="Descartar">${ic('x','sm')}</button>`:''}</div>`:`<div class="act"><button class="ib sm" data-a="editOpp" data-id="${o.id}">${ic('pencil','sm')}</button><button class="ib sm" data-a="delOpp" data-id="${o.id}">${ic('trash-2','sm')}</button></div>`}],of,{empty:'Nenhuma oportunidade com esses filtros.'})}</div>
+  <div class="sec">${secH('Conexões registradas','',`${S.links.length}`)}${table([{h:'De',r:l=>esc(pname(l.from))},{h:'Tipo',r:l=>`<span style="display:inline-flex;align-items:center;gap:6px"><i class="dotc" style="background:${(LINKTYPES.find(t=>t[0]===l.type)||[])[1]}"></i>${esc(l.type)}</span>`},{h:'Para',r:l=>esc(pname(l.to))},{h:'Observação',r:l=>{const n=S.opps.filter(o=>(o.linkIds||[]).includes(l.id)).length;return `<span class="sm mu">${esc(l.note)}${n?`${l.note?' · ':''}${n} oportunidade(s) vinculada(s)`:''}</span>`}},{h:'',w:'70px',r:l=>`<div class="act"><button class="ib sm" data-a="editLink" data-id="${l.id}">${ic('pencil','sm')}</button><button class="ib sm" data-a="delLink" data-id="${l.id}">${ic('trash-2','sm')}</button></div>`}],S.links)}</div>`;
 };
+/* =========================================================
+   Inteligência de portfólio: sugestões automáticas na matriz
+   (o motor de regras e o banco ficam na página que hospeda as telas)
+   ========================================================= */
+const INTEL={loaded:false,loading:false,auto:false,busy:false,recs:[],queue:[],runs:[],error:''};
+const REC_OPEN=['nova','em_avaliacao','aguardando_informacoes','aprovada_investigacao'];
+const REC_REASONS=['Públicos incompatíveis','Ausência de complementaridade','Inviabilidade operacional','Inviabilidade comercial','Baixo alinhamento estratégico','Sobreposição incorretamente identificada','Oportunidade já explorada','Informações insuficientes','Produto descontinuado','Recomendação duplicada','Outro motivo'];
+const NATURE={fato:'Fato cadastrado',validado:'Validado por especialista',hipotese:'Hipótese',inferencia:'Inferência por regra'};
+const RUNST={na_fila:'na fila',em_analise:'em análise',concluida:'concluída',concluida_com_ressalvas:'concluída com ressalvas',falha:'falhou',aguardando_informacoes:'aguardando informações'};
+const idt=s=>s?new Date(s).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'—';
+const confLabel=c=>c>=70?'alta':c>=40?'média':'baixa';
+const docState=()=>{const {ui,...rest}=S;return rest};
+const intelCall=async req=>JSON.parse(await bridge().intel(JSON.stringify(req)));
+const icalc=(op,input)=>{try{return JSON.parse(bridge().calc(op,JSON.stringify(input)))}catch(e){console.error(e);return null}};
+let PROFC={k:'',v:[]};
+function profiles(){const k=S.products.map(p=>p.id+p.updatedAt).join('|')+'#'+S.docs.length;if(PROFC.k!==k)PROFC={k,v:icalc('profiles',{products:S.products,docs:S.docs})||[]};return PROFC.v}
+function recRows(){return INTEL.recs.filter(r=>REC_OPEN.includes(r.status)&&prod(r.product_id)&&(!r.related_product_id||prod(r.related_product_id))).map(r=>({rec:1,id:r.id,from:r.product_id,to:r.related_product_id,kind:r.oppKind,opp:r.title,why:r.payload.summary,trigger:r.payload.trigger,potential:null,owner:'',status:'Hipótese',r}))}
+const recOf=id=>INTEL.recs.find(r=>r.id===id);
+const linkLabel=l=>`${prod(l.from)?.short||pname(l.from)} → ${prod(l.to)?.short||pname(l.to)} (${l.type})`;
+function intelLine(){
+  if(!INTEL.loaded)return ' Carregando sugestões automáticas…';
+  if(INTEL.error)return ` <span style="color:var(--er)">${esc(INTEL.error)}</span>`;
+  const last=INTEL.runs[0];const q=INTEL.queue.filter(x=>prod(x.product_id)).length;
+  return ` Análise automática por regras: ${INTEL.busy?'em análise…':last?`${RUNST[last.status]||last.status} em ${idt(last.created_at)}`:'ainda não executada'} · ${recRows().length} sugestão(ões) na matriz${q?` · ${q} produto(s) na fila`:''}.`;
+}
+async function intelLoad(){
+  if(INTEL.loading)return;INTEL.loading=true;
+  try{const r=await intelCall({op:'overview'});if(r.error){INTEL.error='Não foi possível carregar as sugestões automáticas.'}else{INTEL.recs=r.recs;INTEL.queue=r.queue;INTEL.runs=r.runs;INTEL.error=''}}catch(e){console.error(e);INTEL.error='Não foi possível carregar as sugestões automáticas.'}
+  INTEL.loaded=true;INTEL.loading=false;
+  if(S.ui.page==='connections'){render();intelAuto()}
+}
+function intelAuto(){
+  if(INTEL.auto||INTEL.busy||INTEL.error||HALT||(S.intel&&(S.intel.auto===false||S.intel.enabled===false)))return;INTEL.auto=true;
+  if(!S.products.some(p=>PERM.editable[p.id]))return;
+  const queued=INTEL.queue.map(q=>q.product_id).filter(id=>PERM.editable[id]&&prod(id));
+  if(queued.length||INTEL.queue.some(q=>!prod(q.product_id)))intelRun(queued,'automatico');
+  else if(!INTEL.runs.length&&!INTEL.recs.length)intelRun(null,'automatico');
+}
+async function intelRun(ids,trigger){
+  if(INTEL.busy||HALT)return;INTEL.busy=true;INTEL.auto=true;if(S.ui.page==='connections')render();
+  save();
+  let r;try{r=await intelCall({op:'analyze',state:docState(),editable:PERM.editable,productIds:ids,trigger})}catch(e){console.error(e);r={status:'falha',error:'erro inesperado'}}
+  INTEL.busy=false;INTEL.loaded=false;await intelLoad();
+  if(trigger!=='manual'&&r.status!=='falha')return;
+  if(r.status==='falha')toast('A análise falhou. As conexões e oportunidades manuais continuam funcionando.','triangle-alert');
+  else if(r.status==='desativada')toast('A análise automática está desativada.','circle-slash');
+  else if(r.status==='aguardando_informacoes')toast('Análise sem sugestões: faltam informações nos produtos.','circle-dashed');
+  else toast(`Análise ${RUNST[r.status]||''}: ${r.inserted} nova(s), ${r.updated} atualizada(s), ${r.unchanged} sem mudança.`);
+}
+A.intelRunBtn=()=>{if(!S.products.some(p=>PERM.editable[p.id])){toast('Seu acesso é somente de leitura.','lock');return}intelRun(null,'manual')};
+async function recDecide(id,status,reason,note,converted){
+  let r;try{r=await intelCall({op:'decide',id,status,reason:reason||'',note:note||'',converted:converted||null})}catch(e){r={ok:false}}
+  if(!r.ok){toast(r.message||'Não foi possível gravar a decisão.','triangle-alert');return false}
+  INTEL.loaded=false;await intelLoad();return true;
+}
+A.recView=el=>{const r=recOf(el.dataset.id);if(!r)return;const p=r.payload;const can=!!PERM.editable[r.product_id];
+  const crit=(p.criteria||[]);const ev=(p.evidence||[]);const miss=(p.missing||[]);
+  const btn=(a,l,i,k)=>`<button type="button" class="btn sm" data-a="${a}" data-id="${r.id}" ${k?`data-k="${k}"`:''}>${ic(i,'sm')}${l}</button>`;
+  modal({title:'Por que estou vendo esta recomendação?',wide:true,body:`
+  <div class="name" style="font-size:14px">${esc(r.title)}</div>
+  <div class="sm mu" style="margin:2px 0 10px">${esc(r.kindLabel)} · ${esc(pname(r.product_id))}${r.related_product_id?` ${p.direction==='bidirecional'?'↔':'→'} ${esc(pname(r.related_product_id))}`:''} · ${esc(r.statusLabel)} · identificada em ${idt(r.created_at)} · fonte: motor de regras interno</div>
+  <div class="callout in"><div class="m">${esc(p.summary)}<div class="sm" style="margin-top:4px">É uma hipótese gerada por regras a partir do que está cadastrado. Não é decisão comercial nem oportunidade validada.</div></div></div>
+  <div class="metric-row" style="margin-bottom:12px"><div class="kv"><div class="k">Opportunity Score</div><div class="v">${r.score==null?'<small>Não se aplica</small>':`${r.score}<small>/100</small>`}</div><div class="f">Alinhamento estratégico; não é probabilidade de venda</div></div>
+  <div class="kv"><div class="k">Confiança da análise</div><div class="v">${r.confidence}%<small>${confLabel(r.confidence)}</small></div><div class="f">Depende da quantidade e qualidade das informações</div></div>
+  <div class="kv"><div class="k">Cobertura</div><div class="v">${r.coverage}%</div><div class="f">${crit.length?'Peso dos critérios com dados':'Informações cadastradas nos produtos'}</div></div>
+  <div class="kv"><div class="k">Potencial financeiro</div><div class="v"><small>A estimar</small></div><div class="f">Nenhum valor é inventado pela análise</div></div></div>
+  ${crit.length?`<div class="mdiv" style="margin-top:0">Como a pontuação foi formada</div>${table([{h:'Critério',r:c=>esc(c.label)},{h:'Peso',cls:'r',r:c=>c.weight+'%'},{h:'Avaliação',cls:'r',r:c=>c.value==null?'<span class="su">Dados insuficientes</span>':c.value+'/100'},{h:'Contribuição',cls:'r',r:c=>c.contribution==null?'<span class="su">—</span>':'+'+String(c.contribution).replace('.',',')},{h:'Justificativa',r:c=>`<span class="sm mu">${esc(c.note)}</span>`}],crit)}`:''}
+  <div class="mdiv">Evidências utilizadas</div>${table([{h:'Natureza',r:e=>`<span class="pill ${e.nature==='inferencia'?'t-wa':e.nature==='validado'?'t-ok':e.nature==='hipotese'?'t-vi':''}">${esc(NATURE[e.nature]||e.nature)}</span>`},{h:'Produto',r:e=>esc(prod(e.productId)?.short||e.productName)},{h:'Onde está registrado',r:e=>`<button type="button" class="btn ghost sm" data-a="intelGo" data-k="${esc(e.page)}" data-id="${esc(e.productId)}">${esc(e.module)} · ${esc(e.field)}</button>`},{h:'Informação',r:e=>`<span class="sm">${esc(e.text)}</span>`}],ev)}
+  <div class="mdiv">Regras acionadas e premissas</div><div class="sm">${(p.rules||[]).map(x=>`<span class="pill">${esc(x)}</span>`).join(' ')||'—'}</div>${(p.assumptions||[]).length?`<ul class="sm mu" style="margin:8px 0 0;padding-left:18px">${p.assumptions.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}
+  <div class="mdiv">Informações ausentes (${miss.length})</div>${miss.length?`<div class="sm">${miss.slice(0,24).map(m=>`<button type="button" class="btn ghost sm" data-a="intelGo" data-k="${esc(m.page)}" data-id="${esc(m.productId)}">${esc(m.product)}: ${esc(m.label)}</button>`).join('')}${miss.length>24?` <span class="su">e mais ${miss.length-24}</span>`:''}</div>`:'<div class="sm mu">Nenhuma.</div>'}
+  <div class="mdiv">Encaminhamento</div><div class="fgrid sm"><div><b>Próxima ação sugerida</b><div class="mu">${esc(p.nextAction||'—')}</div></div><div><b>Gatilho comercial</b><div class="mu">${esc(p.trigger||'A definir')}</div></div><div><b>Benefício para o cliente</b><div class="mu">${esc(p.benefit||'Dados insuficientes: benefícios não cadastrados.')}</div></div><div><b>Riscos</b><div class="mu">${esc(p.risks||'—')}</div></div><div><b>Complexidade estimada</b><div class="mu">${esc(p.complexity||'A avaliar')}</div></div>${p.existingLinkId&&S.links.some(l=>l.id===p.existingLinkId)?`<div><b>Conexão já registrada</b><div class="mu">${esc(linkLabel(S.links.find(l=>l.id===p.existingLinkId)))}</div></div>`:''}</div>
+  ${can?`<div class="mdiv">Ações</div><div style="display:flex;gap:6px;flex-wrap:wrap">${r.status==='nova'?btn('recStatus','Avaliar','eye','em_avaliacao'):''}${r.status!=='aprovada_investigacao'?btn('recStatus','Aprovar para investigação','check','aprovada_investigacao'):''}${btn('recStatus','Solicitar mais informações','help-circle','aguardando_informacoes')}${btn('recConvert','Converter em oportunidade','arrow-right-circle')}${r.linkType&&r.related_product_id?btn('recLink','Converter em conexão','link'):''}${btn('recAct','Criar atividade de validação','list-checks')}${btn('recStatus','Adiar','clock','adiada')}${btn('recDiscard','Descartar','x')}</div>`:'<div class="note" style="margin-top:12px">Somente quem edita o produto de origem pode decidir sobre esta recomendação.</div>'}
+  <div class="mdiv">Histórico</div><div class="sm mu">${(r.history||[]).map(h=>`${idt(h.at)} · ${esc(h.by)} · ${esc(h.text)}`).join('<br>')||'—'}</div>`});
+};
+A.intelGo=el=>{if(!el.dataset.k||!PAGES[el.dataset.k])return;closeModal();go(el.dataset.k,PAGES[el.dataset.k].prod?el.dataset.id:'')};
+A.recStatus=el=>{const id=el.dataset.id,st=el.dataset.k;
+  if(st==='em_avaliacao'||st==='aprovada_investigacao'){closeModal();recDecide(id,st).then(ok=>ok&&toast(st==='em_avaliacao'?'Recomendação em avaliação':'Aprovada para investigação'));return}
+  modal({title:st==='adiada'?'Adiar recomendação':'Solicitar mais informações',body:fields([{k:'note',label:st==='adiada'?'Motivo do adiamento':'Quais informações faltam?',type:'textarea',req:1,span:1}],{}),
+  save:d=>{if(!d.note){toast('Descreva o motivo','triangle-alert');return false}recDecide(id,st,'',d.note).then(ok=>ok&&toast(st==='adiada'?'Recomendação adiada':'Aguardando informações'))}})};
+A.recDiscard=el=>{const id=el.dataset.id;modal({title:'Descartar recomendação',body:fields([{k:'reason',label:'Motivo do descarte',type:'select',opts:REC_REASONS,span:1},{k:'note',label:'Observação',type:'textarea',span:1}],{})+'<p class="note">Uma recomendação descartada só volta a aparecer se as informações dos produtos mudarem.</p>',saveLabel:'Descartar',danger:true,
+  save:d=>{recDecide(id,'descartada',d.reason,d.note).then(ok=>ok&&toast('Recomendação descartada'))}})};
+A.recConvert=el=>{const r=recOf(el.dataset.id);if(!r)return;closeModal();const oppId=uid();
+  recDecide(r.id,'convertida','','',{oppId}).then(ok=>{if(!ok)return;
+    const lk=r.payload.existingLinkId&&S.links.some(l=>l.id===r.payload.existingLinkId)?[r.payload.existingLinkId]:(r.payload.converted&&r.payload.converted.linkId?[r.payload.converted.linkId]:[]);
+    S.opps.push({id:oppId,opp:r.title,from:r.product_id,to:r.related_product_id||null,kind:r.oppKind,status:'Hipótese',why:r.payload.summary,trigger:r.payload.trigger||'',potential:null,owner:S.settings.user,origin:'Automática',recId:r.id,score:r.score,confidence:r.confidence,linkIds:lk});
+    commit(`Oportunidade "${r.title}" registrada a partir de sugestão automática (hipótese).`,r.product_id,'Oportunidade');toast('Oportunidade criada como hipótese')})};
+A.recLink=el=>{const r=recOf(el.dataset.id);if(!r||!r.linkType||!r.related_product_id)return;closeModal();
+  const bi=r.payload.direction==='bidirecional';const ex=S.links.find(l=>l.type===r.linkType&&((l.from===r.product_id&&l.to===r.related_product_id)||(bi&&l.from===r.related_product_id&&l.to===r.product_id)));
+  if(ex){recDecide(r.id,'aprovada_investigacao','','Vinculada à conexão já registrada.',{linkId:ex.id}).then(ok=>ok&&toast('Já existe conexão desse tipo; a recomendação foi vinculada a ela','link'));return}
+  const linkId=uid();recDecide(r.id,'aprovada_investigacao','','Conexão registrada no mapa.',{linkId}).then(ok=>{if(!ok)return;
+    S.links.push({id:linkId,from:r.product_id,to:r.related_product_id,type:r.linkType,note:'Sugerida pela análise automática: '+r.title,recId:r.id});
+    commit(`Conexão ${pname(r.product_id)} → ${pname(r.related_product_id)} (${r.linkType}) registrada a partir de sugestão automática.`,r.product_id,'Conexão');toast('Conexão registrada')})};
+A.recAct=el=>{const r=recOf(el.dataset.id);if(!r)return;closeModal();const actId=uid();
+  recDecide(r.id,r.status==='nova'?'em_avaliacao':r.status,'','Atividade de validação criada.',{actId}).then(ok=>{if(!ok)return;
+    S.acts.push({id:actId,created:today(),pid:r.product_id,name:'Validar sugestão: '+r.title,desc:(r.payload.nextAction||'')+'\n\n'+(r.payload.summary||''),front:'Produto',owner:S.settings.user,status:'Não iniciado',priority:'Média',start:'',due:'',subtasks:[],comments:[],evidence:''});
+    commit(`Atividade criada: Validar sugestão: ${r.title}.`,r.product_id,'Atividade');toast('Atividade de validação criada')})};
+A.intelReady=()=>{const pf=profiles();
+  modal({title:'Informações para a análise do portfólio',wide:true,body:`<p class="sm mu" style="margin-top:0">Mostra se há informações suficientes para analisar cada produto. Não mede a maturidade nem a qualidade comercial do produto. Campos ausentes reduzem a confiança das sugestões e nunca são preenchidos pela análise.</p>
+  ${table([{h:'Produto',r:x=>`<span class="name">${esc(x.short)}</span>`},{h:'Completude',cls:'r',r:x=>`<b>${x.readiness.percent}%</b>`},{h:'Informações ausentes',r:x=>x.readiness.items.filter(i=>!i.ok).map(i=>`<button type="button" class="btn ghost sm" data-a="intelGo" data-k="${i.page}" data-id="${x.id}">${esc(i.label)}</button>`).join('')||'<span class="su">Nenhuma</span>'},{h:'Atenção',r:x=>`<span class="sm mu">${[...x.readiness.conflicts.map(esc),...(x.readiness.stale.length?['Sem revisão há mais de 180 dias: '+x.readiness.stale.map(esc).join(', ')]:[])].join('<br>')||'—'}</span>`},{h:'',w:'40px',r:x=>PERM.editable[x.id]&&x.readiness.percent<100?`<button type="button" class="ib sm" data-a="readyAct" data-id="${x.id}" title="Criar atividade para completar">${ic('list-plus','sm')}</button>`:''}],pf)}`})};
+A.readyAct=el=>{const x=profiles().find(q=>q.id===el.dataset.id);if(!x)return;const miss=x.readiness.items.filter(i=>!i.ok).map(i=>i.label);
+  S.acts.push({id:uid(),created:today(),pid:x.id,name:'Completar informações para a análise do portfólio',desc:'Preencher: '+miss.join('; ')+'.',front:'Produto',owner:S.settings.user,status:'Não iniciado',priority:'Média',start:'',due:'',subtasks:miss.map(t=>({t,done:false})),comments:[],evidence:''});
+  closeModal();commit('Atividade criada: Completar informações para a análise do portfólio.',x.id,'Atividade');toast('Atividade criada')};
+window.addEventListener('hashchange',()=>{INTEL.loaded=false;INTEL.auto=false});
 function drawNet(el,c,W,H){
   const nodes=S.products;const n=nodes.length;const cx=W/2,cy=H/2,R=Math.min(W*.38,H*.38);
   const pos={};nodes.forEach((p,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;pos[p.id]=[cx+R*Math.cos(a),cy+R*Math.sin(a)]});
@@ -1341,6 +1448,8 @@ function drawNet(el,c,W,H){
   links.forEach(l=>{const [x1,y1]=pos[l.from],[x2,y2]=pos[l.to];const mx=(x1+x2)/2+(cy-(y1+y2)/2)*.18,my=(y1+y2)/2+((x1+x2)/2-cx)*.18;const dx=x2-mx,dy=y2-my,dl=Math.hypot(dx,dy)||1;const ex=x2-dx/dl*22,ey=y2-dy/dl*22;
     const on=c.focus&&(l.from===c.focus||l.to===c.focus);const ti=LINKTYPES.findIndex(x=>x[0]===l.type);
     s+=`<path class="edge ${on?'hl':''}" d="M${x1},${y1}Q${mx},${my} ${ex},${ey}" stroke="${col(l.type)}" marker-end="url(#ar${ti})"><title>${esc(pname(l.from))} → ${esc(pname(l.to))}: ${esc(l.type)}${l.note?' — '+esc(l.note):''}</title></path>`});
+  recRows().filter(o=>o.to&&pos[o.from]&&pos[o.to]&&o.r.linkType&&c.types.includes(o.r.linkType)&&!(o.r.payload.existingLinkId&&S.links.some(l=>l.id===o.r.payload.existingLinkId))&&!(o.r.payload.converted&&S.links.some(l=>l.id===o.r.payload.converted.linkId))).forEach(o=>{const [x1,y1]=pos[o.from],[x2,y2]=pos[o.to];const mx=(x1+x2)/2-(cy-(y1+y2)/2)*.1,my=(y1+y2)/2-((x1+x2)/2-cx)*.1;const on=c.focus&&(o.from===c.focus||o.to===c.focus);
+    s+=`<path class="edge sug ${on?'hl':''}" d="M${x1},${y1}Q${mx},${my} ${x2},${y2}" stroke="${col(o.r.linkType)}"><title>Sugerida pela análise automática: ${esc(o.opp)}</title></path>`});
   nodes.forEach(p=>{const [x,y]=pos[p.id];const deg=links.filter(l=>l.from===p.id||l.to===p.id).length;const r=14+Math.min(8,deg*2);const anchor=x<cx-20?'end':x>cx+20?'start':'middle';const tx=anchor==='end'?x-r-6:anchor==='start'?x+r+6:x;const ty=anchor==='middle'?(y<cy?y-r-8:y+r+15):y+4;
     s+=`<g class="node ${hl.has(p.id)?'hl':''}" data-a="netNode" data-id="${p.id}"><circle cx="${x}" cy="${y}" r="${r}" fill="${p.color}"/><text x="${x}" y="${y+3.5}" text-anchor="middle" fill="#fff" font-size="10" font-weight="600">${esc(initials(p.short||p.name))}</text><text x="${tx}" y="${ty}" text-anchor="${anchor}" font-size="12" font-weight="550" fill="#18181b">${esc(p.short||p.name)}</text><text x="${tx}" y="${ty+14}" text-anchor="${anchor}" font-size="10.5" fill="#9b9ba1">${esc(p.bu)}</text><title>${esc(p.name)} — ${deg} conexões</title></g>`});
   s+='</svg>';el.innerHTML=s;el.classList.add('net');el.classList.toggle('focus',!!c.focus);
@@ -1350,13 +1459,20 @@ A.netFocus=el=>{F('connections').focus=el.dataset.k;saveSoon();render()};
 C.netType=()=>{F('connections').types=$$('[data-c="netType"]').filter(x=>x.checked).map(x=>x.value);saveSoon();render()};
 A.oppScope=el=>{F('connections').oscope=el.dataset.k;saveSoon();render()};
 A.editOpp=el=>{const o=S.opps.find(x=>x.id===el.dataset.id)||{from:cur().id,status:'Hipótese',kind:'Cross-sell',owner:S.settings.user};
-  modal({title:o.id?'Editar oportunidade':'Nova oportunidade',wide:true,body:fields([{k:'opp',label:'Oportunidade identificada',req:1,span:1},{k:'from',label:'Produto de origem',type:'select',opts:[['','Portfólio (geral)'],...prodOpts()]},{k:'to',label:'Produto complementar',type:'select',opts:[['','—'],...prodOpts()]},{k:'kind',label:'Tipo',type:'select',opts:OPPKINDS},{k:'status',label:'Status de validação',type:'select',opts:OSTAT},{k:'why',label:'Justificativa',type:'textarea',span:1},{k:'trigger',label:'Gatilho comercial',span:1},{k:'potential',label:'Potencial de receita (R$/ano)',type:'number'},{k:'owner',label:'Responsável',type:'select',opts:pplOpts()}],o),
-  save:d=>{d.from=d.from||null;d.to=d.to||null;if(o.id)Object.assign(o,d);else S.opps.push(Object.assign({id:uid()},d));commit(`Oportunidade "${d.opp}" ${o.id?'atualizada':'registrada'}.`,d.from,'Oportunidade')}})};
+  modal({title:o.id?'Editar oportunidade':'Nova oportunidade',wide:true,body:fields([{k:'opp',label:'Oportunidade identificada',req:1,span:1},{k:'from',label:'Produto de origem',type:'select',opts:[['','Portfólio (geral)'],...prodOpts()]},{k:'to',label:'Produto complementar',type:'select',opts:[['','—'],...prodOpts()]},{k:'kind',label:'Tipo',type:'select',opts:OPPKINDS},{k:'status',label:'Status de validação',type:'select',opts:OSTAT},{k:'why',label:'Justificativa',type:'textarea',span:1},{k:'trigger',label:'Gatilho comercial',span:1},{k:'potential',label:'Potencial de receita (R$/ano)',type:'number',hint:'Vazio = "a estimar". Se as três premissas abaixo forem preenchidas, o valor é calculado.'},{k:'owner',label:'Responsável',type:'select',opts:pplOpts()},
+    {k:'linkIds',label:'Conexões vinculadas (Ctrl para escolher várias)',type:'multi',opts:S.links.map(l=>[l.id,linkLabel(l)]),span:1},
+    {type:'div',label:'Estimativa do potencial: clientes elegíveis × taxa de adesão × receita anual por cliente'},
+    {k:'finClients',label:'Clientes elegíveis',type:'number'},{k:'finAdoption',label:'Taxa de adesão estimada (%)',type:'number',step:'0.1'},{k:'finAnnual',label:'Receita anual por cliente (R$)',type:'number'},{k:'finSource',label:'Fonte e premissas'},
+    {k:'projected',label:'Receita projetada (R$/ano)',type:'number'},{k:'realized',label:'Receita realizada (R$)',type:'number'}],o),
+  save:d=>{d.from=d.from||null;d.to=d.to||null;
+    const est=icalc('estimate',{clients:d.finClients,adoptionPct:d.finAdoption,annualPerClient:d.finAnnual});
+    if(est!=null&&(d.potential==null||d.potential===o.finEstimate)){if(!d.finSource){toast('Informe a fonte e as premissas da estimativa','triangle-alert');return false}d.potential=est;d.finEstimate=est;d.finBy=S.settings.user;d.finAt=today()}
+    if(o.id)Object.assign(o,d);else S.opps.push(Object.assign({id:uid()},d));commit(`Oportunidade "${d.opp}" ${o.id?'atualizada':'registrada'}.`,d.from,'Oportunidade')}})};
 A.delOpp=el=>confirmDlg('Excluir esta oportunidade?',()=>{S.opps=S.opps.filter(x=>x.id!==el.dataset.id);commit('Oportunidade excluída.',null,'Oportunidade')});
 A.editLink=el=>{const l=S.links.find(x=>x.id===el.dataset.id)||{from:cur().id,type:'Complementar'};
   modal({title:l.id?'Editar conexão':'Nova conexão',body:fields([{k:'from',label:'De',type:'select',opts:prodOpts()},{k:'to',label:'Para',type:'select',opts:prodOpts()},{k:'type',label:'Tipo de relação',type:'select',opts:LINKTYPES.map(t=>t[0])},{k:'note',label:'Observação'}],l),
   save:d=>{if(d.from===d.to){toast('Escolha produtos diferentes','triangle-alert');return false}if(l.id)Object.assign(l,d);else S.links.push(Object.assign({id:uid()},d));commit(`Conexão ${pname(d.from)} → ${pname(d.to)} (${d.type}).`,d.from,'Conexão')}})};
-A.delLink=el=>confirmDlg('Excluir esta conexão?',()=>{S.links=S.links.filter(x=>x.id!==el.dataset.id);commit('Conexão excluída.',null,'Conexão')});
+A.delLink=el=>confirmDlg('Excluir esta conexão?',()=>{S.links=S.links.filter(x=>x.id!==el.dataset.id);S.opps.forEach(o=>{if(o.linkIds)o.linkIds=o.linkIds.filter(id=>id!==el.dataset.id)});commit('Conexão excluída.',null,'Conexão')});
 
 /* =========================================================
    Plano de atividades
@@ -1637,8 +1753,8 @@ A.logUpdate=()=>{const p=cur();modal({title:'Registrar atualização',body:field
    Configurações
    ========================================================= */
 const PRODUCT_FIELDS=()=>[{k:'name',label:'Nome do produto',req:1,span:1},{k:'short',label:'Nome curto'},{k:'color',label:'Cor de identificação',type:'color'},{k:'category',label:'Categoria',type:'select',opts:CATEGORIES},{k:'bu',label:'Unidade de negócio',type:'select',opts:BUS},{k:'owner',label:'Responsável pelo produto',type:'select',opts:pplOpts()},{k:'sponsor',label:'Patrocinador executivo',type:'select',opts:pplOpts()},{k:'stage',label:'Estágio do ciclo de vida',type:'select',opts:STAGES},{k:'health',label:'Status geral',type:'select',opts:HEALTH},{k:'priority',label:'Prioridade estratégica',type:'select',opts:PRIORITY},{k:'launch',label:'Data prevista de lançamento',type:'date'},
-  {type:'div',label:'Portfólio e conexões'},{k:'type',label:'Modelo de indicadores',type:'select',opts:PTYPES},{k:'revenue',label:'Modelo de receita',type:'select',opts:['Recorrente','Projeto','Êxito','Transacional']},{k:'audienceTxt',label:'Públicos (separados por vírgula)',span:1},{k:'entry',label:'Produto de entrada',type:'check',cl:'Porta de entrada para o portfólio'}];
-A.newProduct=()=>{closePop();if(!PERM.canCreate){toast('Seu papel não permite criar produtos.','lock');return}modal({title:'Novo produto',wide:true,body:fields(PRODUCT_FIELDS(),{color:'#52525b',category:'Serviço profissional',bu:BUS[0],stage:'Estruturação',health:'Saudável',priority:'Média',type:'servico',revenue:'Recorrente',owner:S.settings.user,sponsor:'Carlos Mota'})+`<p class="note">O produto é criado com o checklist padrão de Launch Readiness, as 9 frentes de trabalho e as seções de estratégia vazias.</p>`,
+  {type:'div',label:'Portfólio e conexões'},{k:'type',label:'Modelo de indicadores',type:'select',opts:PTYPES},{k:'revenue',label:'Modelo de receita',type:'select',opts:[['','A definir'],'Recorrente','Projeto','Êxito','Transacional']},{k:'audienceTxt',label:'Públicos (separados por vírgula)',span:1},{k:'entry',label:'Produto de entrada',type:'check',cl:'Porta de entrada para o portfólio'}];
+A.newProduct=()=>{closePop();if(!PERM.canCreate){toast('Seu papel não permite criar produtos.','lock');return}modal({title:'Novo produto',wide:true,body:fields(PRODUCT_FIELDS(),{color:'#52525b',category:'Serviço profissional',bu:BUS[0],stage:'Estruturação',health:'Saudável',priority:'Média',type:'servico',revenue:'Recorrente',owner:S.settings.user,sponsor:'Adriano'})+`<p class="note">O produto é criado com o checklist padrão de Launch Readiness, as 9 frentes de trabalho e as seções de estratégia vazias.</p>`,
   save:d=>{d.audience=d.audienceTxt?d.audienceTxt.split(',').map(x=>x.trim()).filter(Boolean):[];delete d.audienceTxt;
     const p=Object.assign({id:crypto.randomUUID(),demo:false,updatedAt:new Date().toISOString(),sheets:{},fronts:mkFronts(),readiness:buildReady({},0,9).map(dm=>(dm.items.forEach(i=>i.status='Pendente'),dm)),gonogo:{decision:'Aguardando decisão',notes:'',by:'',date:'',history:[]},pricing:{inputs:{preco:0,precoMin:0,precoMerc:0,desconto:0,comissao:0,impostos:14.25,custoEntrega:0,horas:0,custoHora:0,fixos:0,iniciais:0,novos:0,churn:0,margemAlvo:30,valorPerc:0,economia:0},status:{},scen:'base'},kpis:[],market:{unit:'R$/ano'},competitors:[],swot:{S:[],W:[],O:[],T:[]},insights:[],plans:[],report:{summary:'',evolution:'',support:'',forecast:''}},d);
     S.products.push(p);PERM.editable[p.id]=true;S.ui.pid=p.id;commit(`Produto criado: ${p.name}.`,p.id,'Produto');go('status',p.id);toast('Produto criado')}})};

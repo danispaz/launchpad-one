@@ -4,6 +4,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe } from "@/hooks/useMe";
 import { createHubSaver, loadHub } from "@/lib/hub-store";
+import type { Json } from "@/integrations/supabase/types";
+import type { JsonObject } from "@/lib/hub-state";
+import { decideRecommendation, intelCalc, intelOverview, runAnalysis, type AnalysisRequest, type DecisionRequest } from "@/lib/intel-store";
 
 const TITLE = "Product Launch Hub — Central de Produtos";
 const DESCRIPTION = "Portfólio, lançamentos, atividades, riscos e decisões de cada produto em um só lugar.";
@@ -32,6 +35,10 @@ interface HubBridge {
   route: (hash: string) => void;
   open: (target: string, id: string) => void;
   signOut: () => void;
+  /** Portfolio intelligence: read recommendations, run the rule engine, record a decision. */
+  intel: (requestJson: string) => Promise<string>;
+  /** Pure calculations (potential by status, product profiles); returns JSON text. */
+  calc: (op: string, inputJson: string) => string;
 }
 
 declare global {
@@ -80,6 +87,27 @@ function HubPage() {
           else if (target === "access" && id) void navigate({ to: "/produtos/$id", params: { id } });
         });
       },
+      intel: async (requestJson) => {
+        const request = JSON.parse(requestJson) as JsonObject;
+        const who = latestMe.current;
+        try {
+          if (request["op"] === "overview") return JSON.stringify(await intelOverview());
+          if (request["op"] === "analyze") {
+            // Products created on screen must exist in the database before a recommendation points at them.
+            await saver.flush();
+            const input = request as unknown as Pick<AnalysisRequest, "state" | "editable" | "productIds" | "trigger">;
+            return JSON.stringify(await runAnalysis({ ...input, userName: who.nome }));
+          }
+          if (request["op"] === "decide") {
+            const input = request as unknown as Pick<DecisionRequest, "id" | "status" | "reason" | "note" | "converted">;
+            return JSON.stringify(await decideRecommendation({ ...input, userId: who.userId, userName: who.nome }));
+          }
+          return JSON.stringify({ ok: false, message: "Operação desconhecida." });
+        } catch (error) {
+          return JSON.stringify({ ok: false, status: "falha", error: error instanceof Error ? error.message : "Erro inesperado" });
+        }
+      },
+      calc: (op, inputJson) => JSON.stringify(intelCalc(op, JSON.parse(inputJson) as Json)),
       signOut: () => {
         void saver.flush().then(async () => {
           await queryClient.cancelQueries();

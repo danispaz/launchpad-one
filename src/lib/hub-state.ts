@@ -17,7 +17,7 @@ const PID_LISTS = ["acts", "risks", "decs", "stake", "docs", "reports", "history
 const FROM_LISTS = ["links", "opps"] as const;
 export const PRODUCT_SLICES = ["core", ...PID_LISTS, ...FROM_LISTS] as const;
 export type ProductSlice = (typeof PRODUCT_SLICES)[number];
-export const SHARED_KEYS = ["team", "settings", "history", "opps"] as const;
+export const SHARED_KEYS = ["team", "settings", "history", "opps", "intel"] as const;
 export type SharedKey = (typeof SHARED_KEYS)[number];
 
 const HISTORY_LIMIT = 400;
@@ -138,6 +138,8 @@ export function mergeState(input: {
   const settings = sharedOf("settings");
   state["settings"] = { company: "", ...(isObject(settings) ? settings : {}), user: input.userName };
   state["team"] = objects(sharedOf("team"));
+  const intel = sharedOf("intel");
+  if (isObject(intel)) state["intel"] = intel;
   return { state, hiddenLinks };
 }
 
@@ -189,6 +191,8 @@ export function splitState(state: JsonObject, hiddenLinks: HiddenLinks): HubSpli
       // not even when the product is deleted: shared data is readable by every active person.
       history: objects(state["history"]).filter((item) => !text(item["pid"])).slice(0, HISTORY_LIMIT),
       opps: objects(state["opps"]).filter((item) => !text(item["from"])),
+      // Weights and switches of the recommendation rules; empty until someone changes the defaults.
+      intel: isObject(state["intel"]) ? state["intel"] : {},
     },
   };
 }
